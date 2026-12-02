@@ -1,0 +1,56 @@
+\section*{\centering Phụ lục}
+\addcontentsline{toc}{section}{Phụ lục}
+
+\subsection*{Dữ liệu chuẩn hóa quy hoạch trạm gNodeB và giao diện dữ liệu bàn giao}
+
+Dưới đây là bảng thông số chuẩn hóa của hệ thống 12 trạm gNodeB phục vụ nhập liệu cho mô hình mô phỏng mạng trên MATLAB:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+\textbf{Mã trạm} & \textbf{Vĩ độ} & \textbf{Kinh độ} & \textbf{Loại trạm} & \textbf{Chiều cao ($h_{\text{BS}}$)} & \textbf{Công suất ($P_{\text{Tx}}$)} & \textbf{Số sector} \\ \hline
+gNB-01 & 10.8260 & 106.6380 & Macro & 25~m & 46~dBm (40~W) & 3 \\ \hline
+gNB-02 & 10.8310 & 106.6480 & Macro & 25~m & 46~dBm (40~W) & 3 \\ \hline
+gNB-03 & 10.8221 & 106.6868 & Macro & 25~m & 46~dBm (40~W) & 3 \\ \hline
+gNB-04 & 10.8190 & 106.6797 & Small cell & 10~m & 30~dBm (1~W) & 1 \\ \hline
+gNB-05 & 10.8141 & 106.6759 & Small cell & 8~m & 30~dBm (1~W) & 1 \\ \hline
+gNB-06 & 10.8120 & 106.6650 & Macro & 25~m & 46~dBm (40~W) & 3 \\ \hline
+gNB-07 & 10.8100 & 106.6625 & Macro & 25~m & 46~dBm / 40~dBm (Tối ưu) & 3 \\ \hline
+gNB-08 & 10.8025 & 106.6661 & Small cell & 10~m & 30~dBm (1~W) & 1 \\ \hline
+gNB-09 & 10.8035 & 106.6530 & Macro & 25~m & 46~dBm (40~W) & 3 \\ \hline
+gNB-10 & 10.8060 & 106.6400 & Macro & 25~m & 46~dBm (40~W) & 3 \\ \hline
+gNB-11 & 10.8135 & 106.6580 & Indoor DAS & 4~m & 24~dBm (0,25~W) & Đa điểm \\ \hline
+gNB-12 & 10.8140 & 106.6370 & Macro & 25~m & 46~dBm (40~W) & 3 \\ \hline
+\end{tabular}%
+}
+\caption{Bảng thông số kỹ thuật 12 trạm gNodeB quy hoạch khu vực Tân Sơn Nhất.}
+\label{tab:appendix_gnb_params}
+\end{table}
+
+Bảng~\ref{tab:appendix_mat_schema} trình bày cấu trúc trường dữ liệu trong tập tin \texttt{data\_person3\_output.mat} phục vụ đồng bộ giữa khâu mô phỏng vùng phủ RSRP, tính toán SINR và ước tính dung lượng toàn mạng:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|l|}
+\hline
+\textbf{Tên biến} & \textbf{Kích thước \& Kiểu dữ liệu} & \textbf{Mục đích sử dụng} \\ \hline
+\texttt{RSRP\_all\_sites\_dBm} & $[101 \times 142 \times 8]$ (double) & Ma trận mức thu 3D của 8 trạm gNB để tính tín hiệu $S$ và nhiễu $I$ \\ \hline
+\texttt{RSRP\_best\_dBm} & $[101 \times 142]$ (double) & Mức thu cực đại tại từng điểm lưới, quy đổi sang công suất $S$ \\ \hline
+\texttt{serving\_site\_id} & $[101 \times 142]$ (double) & Bản đồ định danh trạm phục vụ tốt nhất tại từng tọa độ \\ \hline
+\texttt{PL\_all\_sites\_dB} & $[101 \times 142 \times 8]$ (double) & Ma trận suy hao kênh truyền UMa phục vụ phân tích truyền sóng \\ \hline
+\texttt{grid\_lat, grid\_lon} & $[101 \times 142]$ (double) & Hệ tọa độ không gian WGS-84 đồng bộ vẽ bản đồ vùng phủ và SINR \\ \hline
+\texttt{active\_site\_ids} & $[1 \times 8]$ (double) & Danh sách 8 trạm Macro hoạt động: $[1, 2, 3, 6, 7, 9, 10, 12]$ \\ \hline
+\texttt{params.rx.Noise\_Power\_RE\_W} & $4{,}755\times 10^{-16}\text{ W}$ (double) & Công suất tạp âm nhiệt chuẩn trên 1 RE ($-123{,}23\text{ dBm}$) \\ \hline
+\texttt{params.tx.P\_RE\_dBm} & $10{,}85\text{ dBm}$ (double) & Mức công suất phát chuẩn trên 1 phần tử tài nguyên RE \\ \hline
+\end{tabular}%
+}
+\caption{Cấu trúc trường dữ liệu chuẩn trong tập tin \texttt{data\_person3\_output.mat}.}
+\label{tab:appendix_mat_schema}
+\end{table}

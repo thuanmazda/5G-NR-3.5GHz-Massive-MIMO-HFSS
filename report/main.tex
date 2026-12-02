@@ -1,0 +1,277 @@
+\documentclass[12pt, a4paper, oneside]{article}
+\usepackage{extsizes}
+\usepackage[utf8]{vietnam}
+\usepackage[utf8]{inputenc}
+\usepackage[top = 2.5cm, bottom = 2.5cm, left = 1.5cm, right = 1cm]{geometry}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{indentfirst,enumitem}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{scrextend}
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{tipa}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{algorithm2e}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\usepackage{pdfpages}
+\usepackage{import}
+\graphicspath{ {figures/} }
+
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, shapes.geometric}
+\usetikzlibrary{circuits.logic.US, circuits.logic.IEC}
+
+\captionsetup{labelfont=bf, textfont=it, font=small}
+\captionsetup[figure]{position=below, labelfont=bf, textfont=it, font=small}
+\captionsetup[table]{position=below, labelfont=bf, textfont=it, font=small}
+\captionsetup[lstlisting]{position=below, labelfont=bf, textfont=it, font=small}
+\renewcommand{\lstlistingname}{Đoạn mã}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=blue,
+    pdftitle={TKHTN},
+    pdfpagemode=FullScreen,
+}
+
+%\changefontsizes{13pt}
+\renewcommand\thesection{\arabic{section}.}
+\renewcommand\thesubsection{\arabic{section}.\arabic{subsection}}
+
+\pagestyle{fancy}
+\fancyhead[r]{\textit{Khoa Điện - Điện tử}}
+%\fancyhead[c]{\bfseries DSP}
+\fancyhead[l]{\textit{Thông tin di động}}
+\renewcommand{\headrulewidth}{0.2pt}
+\setlength{\headheight}{15pt}
+
+
+\def\mathrlap{\mathpalette\mathrlapinternal} 
+\def\mathclap{\mathpalette\mathclapinternal}
+\def\mathllapinternal#1#2{\llap{$\mathsurround=0pt#1{#2}$}}
+\def\mathrlapinternal#1#2{\rlap{$\mathsurround=0pt#1{#2}$}}
+
+%CHÈN ẢNH
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.15}
+\usepackage{mathrsfs}
+\usetikzlibrary{arrows}
+\usetikzlibrary[patterns]
+
+%New colors defined below
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\newcommand{\huongdan}[1]{\textcolor{gray}{\textit{#1}}}
+
+\AtBeginDocument{
+  \renewcommand{\contentsname}{\centering Mục lục}
+}
+
+\input{verilogstyle}
+\begin{document}
+% Định nghĩa macro vẽ ký hiệu tam giác cho chân Clock
+\def\clktriangle#1#2{
+    \draw (#1, #2) ++(0, 0.15) -- ++(0.2, -0.15) -- ++(-0.2, -0.15);
+}
+\begin{titlepage}
+%\SetWatermarkText{\includegraphics[width = 0.97\paperwidth,
+%height = 0.97\paperheight]{bia.png}}
+%\SetWatermarkAngle{0} 
+%\SetWatermarkText{\includegraphics[scale=1]{hust.png}}
+%\SetWatermarkAngle{0} 
+\begin{tikzpicture}[remember picture,overlay,inner sep=0,outer sep=0]
+     \draw[blue!70!black,line width=4pt] ([xshift=-1.5cm,yshift=-2cm]current page.north east) coordinate (A)--([xshift=1.5cm,yshift=-2cm]current page.north west) coordinate(B)--([xshift=1.5cm,yshift=2cm]current page.south west) coordinate (C)--([xshift=-1.5cm,yshift=2cm]current page.south east) coordinate(D)--cycle;
+
+     \draw ([yshift=0.5cm,xshift=-0.5cm]A)-- ([yshift=0.5cm,xshift=0.5cm]B)--
+     ([yshift=-0.5cm,xshift=0.5cm]B) --([yshift=-0.5cm,xshift=-0.5cm]B)--([yshift=0.5cm,xshift=-0.5cm]C)--([yshift=0.5cm,xshift=0.5cm]C)--([yshift=-0.5cm,xshift=0.5cm]C)-- ([yshift=-0.5cm,xshift=-0.5cm]D)--([yshift=0.5cm,xshift=-0.5cm]D)--([yshift=0.5cm,xshift=0.5cm]D)--([yshift=-0.5cm,xshift=0.5cm]A)--([yshift=-0.5cm,xshift=-0.5cm]A)--([yshift=0.5cm,xshift=-0.5cm]A);
+
+
+     \draw ([yshift=-0.3cm,xshift=0.3cm]A)-- ([yshift=-0.3cm,xshift=-0.3cm]B)--
+     ([yshift=0.3cm,xshift=-0.3cm]B) --([yshift=0.3cm,xshift=0.3cm]B)--([yshift=-0.3cm,xshift=0.3cm]C)--([yshift=-0.3cm,xshift=-0.3cm]C)--([yshift=0.3cm,xshift=-0.3cm]C)-- ([yshift=0.3cm,xshift=0.3cm]D)--([yshift=-0.3cm,xshift=0.3cm]D)--([yshift=-0.3cm,xshift=-0.3cm]D)--([yshift=0.3cm,xshift=-0.3cm]A)--([yshift=0.3cm,xshift=0.3cm]A)--([yshift=-0.3cm,xshift=0.3cm]A);
+
+   \end{tikzpicture}
+\begin{center}
+    \vspace{7pt}
+        \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}
+    
+    \vspace{7pt}
+    \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}
+    
+    \vspace{7pt}
+    \textbf{KHOA ĐIỆN - ĐIỆN TỬ}
+\end{center}
+\vspace{10pt}
+\begin{center}
+    \includegraphics[scale=0.3]{HCMUT.png}
+    \vspace{10pt}
+\end{center}
+
+\begin{center}
+    \fontsize{18pt}{17pt}\selectfont 
+    \textbf{BÁO CÁO BÀI TẬP LỚN}
+
+    \textbf{MÔN:  THÔNG TIN DI ĐỘNG (EE3107)}
+\end{center}
+\begin{center}
+    \fontsize{15pt}{17pt}\selectfont 
+    \textbf{\textrm{ĐỀ TÀI: Thiết kế mô phỏng mạng 5G NR đô thị sử dụng \\ Massive MIMO 
+và thiết kế Massive MIMO Antenna Array \\ cho mạng 5G}}
+\end{center}
+
+\begin{center}
+    \vspace{15pt}
+    \textbf{Lớp: L01 - NHÓM: 6}
+    
+    \textbf{GVHD: ThS. Nguyễn Văn Hiếu}
+\end{center}
+
+\vspace{10pt}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{MSSV} & \textbf{Họ và tên} & \textbf{Tỉ lệ phân công} \\ \hline
+2310155 & Trần Quốc Anh & 100\% \\ \hline
+2310383 & Hồ Quốc Cường & 100\% \\ \hline
+2312649 & Huỳnh Xuân Phú & 100\% \\ \hline
+2313355 & Nguyễn Minh Thuận & 100\% \\ \hline
+2313589 & Đặng Minh Trí & 100\% \\ \hline
+\end{tabular}
+\end{table}
+\vfill
+\centerline{\bf Thành phố Hồ Chí Minh, tháng 11 năm 2026}
+
+\vspace{1cm}
+\end{titlepage}
+
+\newpage
+\thispagestyle{empty}
+\section*{Bảng phân công nhiệm vụ và đánh giá thành viên}
+
+Dưới đây là bảng chi tiết phân công công việc và đánh giá mức độ hoàn thành của các thành viên trong Nhóm 6 đối với đề tài \textit{Thiết kế mô phỏng mạng 5G NR đô thị sử dụng Massive MIMO 
+và thiết kế Massive MIMO Antenna Array cho mạng 5G}:
+
+\vspace{0.5cm}
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \renewcommand{\tabularxcolumn}[1]{m{#1}} % Ép cột X tự động căn giữa chiều dọc
+    \begin{tabularx}{\textwidth}{|c|l|X|c|>{\centering\arraybackslash}m{2.5cm}|}
+        \hline
+        \textbf{MSSV} & \textbf{Họ và tên} & \centering\textbf{Phân công công việc} & \textbf{Tỉ lệ} & \textbf{Chữ ký} \\
+        \hline
+        
+        2310155 & Trần Quốc Anh & 
+        Khảo sát khu vực trên Google Earth; mô phỏng SINR, can nhiễu đồng kênh và đánh giá quy hoạch trạm gNB-07, gNB-12. & 
+        100\% & \vspace{0.7cm} \\
+        \hline
+        
+        2310383 & Hồ Quốc Cường & 
+        Nghiên cứu lý thuyết Massive MIMO; mô phỏng suy hao đường truyền, mức thu RSRP và đánh giá vùng phủ sóng trên MATLAB. & 
+        100\% & \vspace{0.7cm} \\
+        \hline
+        
+        2312649 & Huỳnh Xuân Phú & 
+        Nghiên cứu lý thuyết mô hình kênh truyền; mô phỏng hiệu suất phổ, dung lượng, thông lượng và tối ưu hóa hệ thống. & 
+        100\% & \vspace{0.7cm} \\
+        \hline
+        
+        2313355 & Nguyễn Minh Thuận & 
+        Nghiên cứu tổng quan mạng 5G NR; thiết kế và mô phỏng mảng anten Massive MIMO ($4\times4$, $8\times8$, $16\times16$) trên HFSS và CST. & 
+        100\% & \vspace{0.7cm} \\
+        \hline
+
+        2313589 & Đặng Minh Trí & 
+        Quy hoạch vị trí trạm gNB; thiết kế và tối ưu phần tử anten vi dải đơn tại tần số 3,5~GHz trên Ansys HFSS. & 
+        100\% & \vspace{0.7cm} \\
+        \hline
+        
+    \end{tabularx}
+\end{table}
+
+\vspace{0.5cm}
+\begin{flushright}
+    \textit{Thành phố Hồ Chí Minh, ngày 13 tháng 11 năm 2026}
+\end{flushright}
+
+
+\newpage
+\thispagestyle{empty}
+\tableofcontents
+
+%-----------------------------------------------------------------------
+%---------------------TỔNG QUAN ĐỀ TÀI----------------------------------
+%-----------------------------------------------------------------------
+\newpage
+\setcounter{page}{1}
+\section{Tổng quan đề tài}
+\input{sec1_tongquan}
+
+%-----------------------------------------------------------------------
+%---------------------CƠ SỞ LÝ THUYẾT-----------------------------------
+%-----------------------------------------------------------------------
+\newpage
+\section{Cơ sở lý thuyết}
+\input{sec2_lythuyet}
+
+%-----------------------------------------------------------------------
+%---------------------KHẢO SÁT VÀ QUY HOẠCH-----------------------------
+%-----------------------------------------------------------------------
+\newpage
+\section{Khảo sát và quy hoạch mạng}
+\input{sec3_quyhoach}
+
+%-----------------------------------------------------------------------
+%---------------------THIẾT KẾ MASSIVE MIMO-----------------------------
+%-----------------------------------------------------------------------
+\newpage
+\section{Thiết kế Massive MIMO Antenna Array}
+\input{sec4_thietke_anten}
+
+%-----------------------------------------------------------------------
+%---------------------MÔ PHỎNG VÀ ĐÁNH GIÁ MẠNG-------------------------
+%-----------------------------------------------------------------------
+\newpage
+\section{Mô phỏng và đánh giá mạng (MATLAB)}
+\input{sec5_mophong_danhgia}
+
+%-----------------------------------------------------------------------
+%---------------------KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN----------------------
+%-----------------------------------------------------------------------
+\newpage
+\section{Kết luận và hướng phát triển}
+\input{sec6_ketluan}
+
+%-----------------------------------------------------------------------
+%---------------------TÀI LIỆU THAM KHẢO--------------------------------
+%-----------------------------------------------------------------------
+\newpage
+\input{references}
+
+%-----------------------------------------------------------------------
+%---------------------PHỤ LỤC-------------------------------------------
+%-----------------------------------------------------------------------
+\newpage
+\input{appendix}
+
+\end{document}

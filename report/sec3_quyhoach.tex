@@ -1,0 +1,124 @@
+\subsection{Phân tích khu vực Tân Sơn Nhất}
+
+\subsubsection{Khảo sát địa hình và ranh giới nghiên cứu trên Google Earth}
+
+Khu vực được lựa chọn để thực hiện khảo sát và quy hoạch mạng 5G NR là vùng đô thị bao quanh Cảng hàng không quốc tế Tân Sơn Nhất, Thành phố Hồ Chí Minh. Đây là một trong những đầu mối giao thông hàng không có mật độ hành khách, phương tiện và nhu cầu truyền dữ liệu di động cao trên cả nước, đồng thời sở hữu cấu trúc địa hình đô thị đan xen phức tạp. Dựa trên ảnh vệ tinh độ phân giải cao từ Google Earth, nhóm xác lập đa giác ranh giới khảo sát được bao bọc bởi các trục đường giao thông trọng điểm: phía Tây và Tây Bắc giáp đường Trường Chinh cùng nút giao Tân Sơn; phía Bắc chạy dọc đường Tân Sơn bao gồm khu phức hợp sân golf Tân Sơn Nhất; phía Đông Bắc tiếp giáp cụm dân cư quận Gò Vấp quanh Trường Đại học Công nghiệp TP.HCM; phía Đông và Đông Nam giới hạn bởi Bệnh viện Quân y 175, Công viên Gia Định và Bệnh viện Đa khoa Tâm Anh; phía Nam bám theo trục đường Cộng Hòa và khép lại ở góc Tây Nam tại khu vực Trường Đại học Công Thương TP.HCM.
+
+\subsubsection{Đặc điểm công trình kiến trúc và các yếu tố cản trở truyền sóng}
+
+Địa hình trong đa giác khảo sát được phân tách thành nhiều vùng chức năng với đặc tính truyền sóng vô tuyến hoàn toàn khác biệt. Vùng lõi trung tâm gồm hệ thống đường cất hạ cánh và bãi đỗ tàu bay có mặt bằng rộng và thoáng đãng, nhưng chịu sự ràng buộc nghiêm ngặt của quy chế tĩnh không an toàn bay, không cho phép lắp đặt cột anten hay trạm phát sóng cao tầng bên trong. Vì vậy, mạng lưới trạm gốc phát sóng ngoài trời bắt buộc phải triển khai tại vành đai đô thị bao bọc xung quanh khu bay.
+
+Tại các khu vực tiếp giáp và hành lang đô thị phụ cận, tín hiệu vô tuyến ở tần số 3,5~GHz chịu suy hao đáng kể bởi bốn nhóm vật cản đặc trưng. Thứ nhất, các khối nhà ga hành khách (nhà ga quốc nội, quốc tế và nhà ga T3) có kết cấu bê tông cốt thép dày cùng vách kính phủ kim loại, gây suy hao xuyên tường từ 25 đến 35~dB khiến sóng từ các trạm Macro ngoài trời khó phủ sâu vào bên trong sảnh chờ, đòi hỏi giải pháp trạm phủ trong nhà chuyên dụng. Thứ hai, khu vực Ga hàng hóa ở phía Đông Nam đường lăn tập trung nhiều nhà kho khung thép và mái tôn kim loại khẩu độ lớn, gây phản xạ mạnh và tạo hiện tượng giao thoa đa đường. Thứ ba, mảng xanh rộng lớn tại sân golf Tân Sơn Nhất và Công viên Gia Định có mật độ cây cao rậm rạp, làm tăng suy hao hấp thụ và tán xạ đối với sóng băng tần C. Cuối cùng, các dãy nhà cao tầng và nhà phố liền kề dọc theo các tuyến đường Trường Sơn, Nguyễn Văn Bảo, Cộng Hòa và Trường Chinh tạo ra hiệu ứng hẻm phố, làm suy giảm đường truyền trực thị và hình thành các vùng che khuất phía sau công trình.
+
+\subsection{Xác định vị trí, số lượng gNB và cell radius}
+
+\subsubsection{Nguyên tắc xác định vị trí đặt trạm gNodeB}
+
+Từ đặc trưng địa hình và vật cản nêu trên, nhóm đề xuất bố trí hệ thống trạm gốc theo bốn nguyên tắc quy hoạch liên kết chặt chẽ. Trước hết, áp dụng mô hình vành đai trạm Macro bao quanh vùng lõi sân bay nhằm phát sóng hướng vào các trục giao thông và khu dân cư ven đường băng mà không vi phạm giới hạn chiều cao tĩnh không. Tiếp theo, tại bốn góc của đa giác khảo sát vốn nằm xa tâm trạm và dễ xuất hiện suy giảm tín hiệu ở biên ô, các trạm gốc được ưu tiên đặt tại các nút giao thông góc biên để khép kín hoàn toàn đường bao phủ sóng. Đồng thời, phương án ưu tiên lựa chọn nóc các công trình công cộng, bệnh viện, trường học hoặc cột hạ tầng dọc đại lộ lớn nhằm tận dụng tầm nhìn thoáng, giảm số lượng vật cản trên tuyến truyền dẫn. Cuối cùng, đối với các khu vực tập trung đông người dùng hoặc bị suy hao xuyên tường quá lớn như sảnh nhà ga hành khách, công viên và bệnh viện lớn, hệ thống được bổ sung các trạm Small Cell hoặc giải pháp phủ sóng trong nhà nhằm giảm tải lưu lượng và xóa vùng lõm sóng cục bộ.
+
+\subsubsection{Tính toán bán kính ô phục vụ cơ sở}
+
+Bán kính phủ sóng của trạm ô cơ sở được xác định thông qua bài toán cân bằng công suất đường truyền theo nhánh suy hao UMa-NLOS (trạng thái suy hao bất lợi hơn trong môi trường đô thị) tại tần số $f_c = 3{,}5\text{ GHz}$. Các giả định và tham số đầu vào cơ sở phục vụ tính toán được tổng hợp trong Bảng~\ref{tab:cell_radius_params}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|}
+\hline
+\textbf{Tham số đầu vào} & \textbf{Ký hiệu} & \textbf{Giá trị} & \textbf{Đơn vị} \\ \hline
+Tần số sóng mang trung tâm & $f_c$ & 3,5 & GHz \\ \hline
+Băng thông kênh truyền & $B$ & 100 & MHz \\ \hline
+Số sóng mang con dữ liệu hoạt động (273 PRB $\times$ 12) & $N_{\text{SC}}$ & 3.276 & sóng mang con \\ \hline
+Công suất phát tổng trạm Macro & $P_{\text{Tx}}$ & 46 & dBm \\ \hline
+Độ lợi anten phát giả định ban đầu & $G_{t,\text{baseline}}$ & 15 & dBi \\ \hline
+Độ lợi anten máy thu người dùng & $G_{\text{Rx}}$ & 0 & dBi \\ \hline
+Chiều cao anten trạm gốc / người dùng & $h_{\text{BS}} / h_{\text{UT}}$ & 25 / 1,5 & m \\ \hline
+Ngưỡng thu nhạy RSRP mục tiêu & $\text{RSRP}_{\text{threshold}}$ & $-105$ & dBm \\ \hline
+Độ dự trữ che khuất (Shadow Fading) & $M_{\text{SF}}$ & 6 & dB \\ \hline
+\end{tabularx}
+\caption{Các tham số đầu vào và giả định cơ sở để tính toán bán kính ô phục vụ.}
+\label{tab:cell_radius_params}
+\end{table}
+
+Từ tổng công suất phát của trạm Macro $P_{\text{Tx}} = 46\text{ dBm}$ phân bổ đều cho $3.276$ sóng mang con dữ liệu, công suất phát trên mỗi phần tử tài nguyên được xác định:
+\begin{equation}
+    P_{\text{Tx,RE}} = 46 - 10 \log_{10}(3276) \approx 10{,}85\text{ dBm}
+\end{equation}
+Theo phương trình cân bằng công suất đường truyền, suy hao đường truyền cực đại cho phép ($\text{MAPL}$) là:
+\begin{align}
+    \text{MAPL} &= P_{\text{Tx,RE}} + G_{t,\text{baseline}} + G_{\text{Rx}} - \text{RSRP}_{\text{threshold}} - M_{\text{SF}} \nonumber \\
+    &= 10{,}85 + 15 + 0 - (-105) - 6 = 124{,}85\text{ dB}
+\end{align}
+Áp dụng biểu thức suy hao cho nhánh UMa-NLOS theo tiêu chuẩn 3GPP TR~38.901 tại $f_c = 3{,}5\text{ GHz}$ và $h_{\text{UT}} = 1{,}5\text{ m}$:
+\begin{equation}
+    \text{PL}_{\text{UMa-NLOS}} = 13{,}54 + 39{,}08 \log_{10}(d_{\text{3D}}) + 20 \log_{10}(3{,}5)
+\end{equation}
+Thay $\text{PL}_{\text{UMa-NLOS}} = \text{MAPL} = 124{,}85\text{ dB}$, khoảng cách truyền sóng tối đa đạt được là:
+\begin{equation}
+    39{,}08 \log_{10}(d_{\text{3D}}) = 124{,}85 - 13{,}54 - 10{,}88 = 100{,}43 \implies d_{\text{3D}} \approx 10^{100{,}43 / 39{,}08} \approx 371\text{ m}
+\end{equation}
+Nhằm đảm bảo biên độ dự phòng cho các vật cản cục bộ phát sinh trong thực tế triển khai, bán kính quy hoạch ô cơ sở được làm tròn và lựa chọn ở mức $R_{\text{cell,baseline}} \approx 350\text{ m}$:
+\begin{equation}
+    R_{\text{cell,baseline}} \approx 350\text{ m}
+\end{equation}
+
+\subsection{Bản đồ quy hoạch và thông số trạm}
+
+Dựa trên kết quả khảo sát địa hình thực tế trên Google Earth và bán kính ô cơ sở $350\text{ m}$ đã xác định, nhóm xây dựng phương án quy hoạch gồm 12 vị trí trạm gNodeB tiềm năng bao phủ toàn bộ khu vực khảo sát quanh sân bay Tân Sơn Nhất. Chi tiết tọa độ, loại trạm đề xuất, cơ sở lựa chọn và đặc điểm vật cản tại từng vị trí được tổng hợp trong Bảng~\ref{tab:gnb_candidates_1} và Bảng~\ref{tab:gnb_candidates_2}, đồng thời được trực quan hóa trên Hình~\ref{fig:survey_google_earth} và Hình~\ref{fig:planning_review}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|c|c|c|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{STT} & \textbf{Mã trạm} & \textbf{Tọa độ (Vĩ độ, Kinh độ)} & \textbf{Loại trạm} & \textbf{Lý do lựa chọn vị trí} & \textbf{Đặc điểm môi trường và vật cản} \\ \hline
+1 & gNB-01 & 10.8260, 106.6380 & Macro & Nút giao Trường Chinh $\times$ Tân Sơn; bịt góc Tây Bắc; phủ khu dân cư cửa ngõ. & Nhà phố thấp tầng (2--4 tầng), cây xanh ven đường gây suy hao biên ô. \\ \hline
+2 & gNB-02 & 10.8310, 106.6480 & Macro & Đường Tân Sơn, phía Bắc sân bay; bù vùng lõm sóng sân golf; nối phủ gNB-01 và 03. & Thảm cây xanh dày của sân golf gây suy hao tán xạ; cần cột anten vượt tán cây. \\ \hline
+3 & gNB-03 & 10.8221, 106.6868 & Macro & Góc Đông Bắc, cụm ĐH Công nghiệp TP.HCM; mật độ người dùng rất cao; phủ Gò Vấp. & Nhà cao tầng dày đặc ven đường Nguyễn Văn Bảo gây che chắn và phản xạ đa đường. \\ \hline
+4 & gNB-04 & 10.8190, 106.6797 & Small cell & Bệnh viện Quân y 175; khu vực dịch vụ y tế trọng điểm, nhu cầu liên lạc ổn định cao. & Khối nhà bê tông kiên cố che chắn; ưu tiên giải pháp trạm nhỏ gắn tường hoặc cột đèn. \\ \hline
+5 & gNB-05 & 10.8141, 106.6759 & Small cell & Công viên Gia Định; phục vụ người dùng ngoài trời; sóng Macro xa khó xuyên qua tán cây. & Rừng cây rậm rạp gây suy hao lớn; thích hợp lắp trạm nhỏ công suất thấp trên cột đèn. \\ \hline
+6 & gNB-06 & 10.8120, 106.6650 & Macro & Trục đường Trường Sơn; cửa ngõ chính vào sân bay, mật độ lưu lượng phương tiện cao nhất. & Tòa nhà thương mại ven trục; fading nhanh; lưu ý tuân thủ tĩnh không phễu bay. \\ \hline
+\end{tabularx}
+\caption{Danh sách các vị trí trạm gNodeB đề xuất trong khu vực khảo sát Tân Sơn Nhất (gNB-01 đến gNB-06).}
+\label{tab:gnb_candidates_1}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|c|c|c|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{STT} & \textbf{Mã trạm} & \textbf{Tọa độ (Vĩ độ, Kinh độ)} & \textbf{Loại trạm} & \textbf{Lý do lựa chọn vị trí} & \textbf{Đặc điểm môi trường và vật cản} \\ \hline
+7 & gNB-07 & 10.8100, 106.6625 & Macro & Rìa Đông Ga hàng hóa Tân Sơn Nhất; phủ khu vực kho bãi và trục tiếp cận sân bay. & Nhà kho khung thép, mái tôn gây phản xạ; đặt tại rìa để có đường truyền trực thị thoáng. \\ \hline
+8 & gNB-08 & 10.8025, 106.6661 & Small cell & Góc Đông Nam, Bệnh viện Đa khoa Tâm Anh; bịt kín ranh giới góc Đông Nam của vùng phủ. & Khối cao tầng bệnh viện che khuất; thích hợp bố trí trạm nhỏ hướng ra đường Phổ Quang. \\ \hline
+9 & gNB-09 & 10.8035, 106.6530 & Macro & Trục đường Cộng Hòa; tuyến giao thông huyết mạch phía Nam, mật độ phương tiện đông đúc. & Nhà phố cao tầng liền kề hai bên đường; mật độ lưu lượng di động rất cao vào giờ cao điểm. \\ \hline
+10 & gNB-10 & 10.8060, 106.6400 & Macro & Góc Tây Nam, khu vực ĐH Công Thương TP.HCM; bịt góc Tây Nam; nối phủ với gNB-09 và 12. & Khu nhà phố kết hợp trường học thấp tầng; không gian xung quanh tương đối thoáng đãng. \\ \hline
+11 & gNB-11 & 10.8135, 106.6580 & Indoor DAS & Bên trong Nhà ga T3 sân bay; khu vực hành khách tập trung đông đúc, nhu cầu dữ liệu cực lớn. & Kết cấu bê tông và thép ngăn chặn sóng ngoài trời; bắt buộc dùng hệ thống phủ trong nhà. \\ \hline
+12 & gNB-12 & 10.8140, 106.6370 & Macro & Trục đường Trường Chinh phía Tây; lấp khoảng trống phủ sóng giữa trạm gNB-01 và gNB-10. & Dãy nhà phố liền kề, hẻm sâu; anten cần lắp đặt đủ cao để duy trì tầm nhìn trực thị. \\ \hline
+\end{tabularx}
+\caption{Danh sách các vị trí trạm gNodeB đề xuất trong khu vực khảo sát Tân Sơn Nhất (gNB-07 đến gNB-12).}
+\label{tab:gnb_candidates_2}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/survey_tan_son_nhat_gnb12.png}
+    \caption{Bản đồ khảo sát thực địa và 12 vị trí trạm gNodeB đề xuất trên Google Earth.}
+    \label{fig:survey_google_earth}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figures/planning_tan_son_nhat_review.png}
+    \caption{Bản đồ quy hoạch mạng lưới trạm khu vực Tân Sơn Nhất (đánh dấu điểm kiểm tra gNB-07).}
+    \label{fig:planning_review}
+\end{figure}
+
+\subsubsection{Phân tích khoảng cách giữa các trạm và phương án quy hoạch Baseline}
+
+Dựa trên tọa độ địa lý trong Bảng~\ref{tab:gnb_candidates_1} và Bảng~\ref{tab:gnb_candidates_2}, cự ly giữa các trạm Macro lân cận ở các tuyến biên thường dao động từ $600\text{ m}$ đến $1.100\text{ m}$, tương ứng khoảng $1{,}7$ đến $3{,}1$ lần bán kính ô cơ sở ($350\text{ m}$), phù hợp với cấu trúc mạng Macro đô thị nhằm cân bằng giữa tính liên tục vùng phủ và kiểm soát chồng lấn tín hiệu. Trong phương án quy hoạch lớp phủ diện rộng ngoài trời, hệ thống sử dụng 8 trạm Macro gồm gNB-01, gNB-02, gNB-03, gNB-06, gNB-07, gNB-09, gNB-10 và gNB-12 (mỗi trạm cấu hình 3 sector hướng $120^\circ$, tổng cộng 24 sector), trong khi 3 trạm Small Cell (gNB-04, gNB-05, gNB-08) và 1 hệ thống Indoor DAS (gNB-11) được tách thành lớp bổ trợ dung lượng cục bộ cho bệnh viện, công viên và nhà ga.
+
+Tuy nhiên, phép đo khoảng cách hình học cho thấy cặp trạm gNB-06 trên trục đường Trường Sơn và gNB-07 tại rìa Ga hàng hóa chỉ cách nhau \textbf{352~m}, tức xấp xỉ đúng một bán kính ô cơ sở. Cự ly đặt trạm gần nhau như vậy làm búp sóng của hai trạm chồng lấn mạnh trên khu vực phía Đông và Đông Nam sân bay, tiềm ẩn nguy cơ gia tăng mức can nhiễu đồng kênh và thu hẹp độ dự trữ SINR tại vùng biên giao thoa. Do đó, trạm gNB-07 được gắn cờ cần kiểm chứng (\textit{REVIEW} trên Hình~\ref{fig:planning_review}) để đánh giá định lượng trên cả hai bình diện: liệu việc loại bỏ gNB-07 có tạo ra vùng lõm phủ sóng RSRP tại Ga hàng hóa hay không, và nếu duy trì trạm thì mức can nhiễu phát sinh có làm suy giảm hiệu năng tổng thể của mạng trên MATLAB hay cần hiệu chỉnh công suất và góc chúc anten.

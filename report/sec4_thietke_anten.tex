@@ -1,0 +1,276 @@
+\subsection{Thiết kế Antenna Element cho 5G}
+
+\subsubsection{Cấu trúc anten và cơ sở vật liệu chế tạo}
+
+Phần tử anten đơn cơ sở được thiết kế theo dạng phiến vi dải hình chữ nhật, sử dụng đường truyền vi dải khắc rãnh tiếp điện trực tiếp nhằm đạt phối hợp trở kháng chuẩn $50\ \Omega$ tại tần số trung tâm $f_0 = 3{,}5\text{ GHz}$ thuộc băng tần 5G NR n78. Cấu trúc anten được xây dựng trên chất nền điện môi FR4 Epoxy phổ biến trong chế tạo mạch in cao tần, với các thông số vật liệu và thiết lập môi trường mô phỏng trên Ansys HFSS được tổng hợp trong Bảng~\ref{tab:element_material_setup}. Hình học ba chiều của phần tử đơn sau khi dựng mô hình được thể hiện trên Hình~\ref{fig:element_geometry}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|l|}
+\hline
+\textbf{Thông số / Thiết lập} & \textbf{Giá trị} & \textbf{Ghi chú kỹ thuật} \\ \hline
+Vật liệu điện môi chất nền & FR4\_epoxy & Chất nền mạch in tiêu chuẩn \\ \hline
+Hằng số điện môi tương đối ($\varepsilon_r$) & 4,4 & Thông số điện môi thiết lập ban đầu \\ \hline
+Hệ số suy hao tiếp tuyến ($\tan\delta$) & 0,02 & Đặc trưng tổn hao điện môi của nền FR4 \\ \hline
+Chiều dày lớp chất nền ($h$) & 1,6~mm & Tương đương khoảng $0{,}0187\lambda_0$ tại 3,5~GHz \\ \hline
+Điều kiện bề mặt phiến bức xạ và mặt đất & Perfect E & Độ dày lớp đồng chuẩn hóa $0{,}035\text{ mm}$ \\ \hline
+Cổng kích thích và điều kiện biên & Lumped Port $50\ \Omega$ & Biên bức xạ hấp thụ sóng tự do \\ \hline
+\end{tabularx}
+\caption{Thông số vật liệu và cấu hình thiết lập mô phỏng phần tử đơn trên Ansys HFSS.}
+\label{tab:element_material_setup}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figures/element_hfss_geometry.png}
+    \caption{Cấu trúc hình học 3D của phần tử anten vi dải 3,5~GHz trên Ansys HFSS.}
+    \label{fig:element_geometry}
+\end{figure}
+
+\subsubsection{Tính toán giải tích và hiệu chỉnh kích thước hình học}
+
+Với tần số hoạt động danh định $f_0 = 3{,}5\text{ GHz}$, bước sóng trong không gian tự do được tính bởi:
+\begin{equation}
+    \lambda_0 = \frac{c}{f_0} = \frac{3 \times 10^8}{3{,}5 \times 10^9} \approx 85{,}71\text{ mm}
+\end{equation}
+Theo lý thuyết anten vi dải của Balanis, chiều rộng của phiến bức xạ ($W_0$) được xác định để đảm bảo hiệu suất bức xạ thuận lợi:
+\begin{equation}
+    W_0 = \frac{c}{2f_0} \sqrt{\frac{2}{\varepsilon_r + 1}} = \frac{85{,}71}{2} \sqrt{\frac{2}{4{,}4 + 1}} \approx 26{,}08\text{ mm}
+\end{equation}
+Do ảnh hưởng của trường rìa tại hai mép bức xạ, hằng số điện môi hiệu dụng ($\varepsilon_{\text{eff}}$) có giá trị nhỏ hơn hằng số điện môi của chất nền và được tính theo công thức:
+\begin{equation}
+    \varepsilon_{\text{eff}} = \frac{\varepsilon_r + 1}{2} + \frac{\varepsilon_r - 1}{2\sqrt{1 + 12h/W_0}} = \frac{5{,}4}{2} + \frac{3{,}4}{2\sqrt{1 + 12 \times 1{,}6 / 26{,}08}} \approx 3{,}990
+\end{equation}
+Độ dài dãn ra tương đương của phiến vi dải do trường rìa gây ra tại mỗi đầu mép ($\Delta L$) là:
+\begin{equation}
+    \Delta L = 0{,}412h \frac{(\varepsilon_{\text{eff}} + 0{,}3)(W_0/h + 0{,}264)}{(\varepsilon_{\text{eff}} - 0{,}258)(W_0/h + 0{,}8)} \approx 0{,}734\text{ mm}
+\end{equation}
+Từ đó, chiều dài cộng hưởng vật lý lý thuyết của phiến bức xạ ($L_0$) được xác định:
+\begin{equation}
+    L_0 = \frac{c}{2f_0\sqrt{\varepsilon_{\text{eff}}}} - 2\Delta L = \frac{85{,}71}{2\sqrt{3{,}990}} - 2 \times 0{,}734 \approx 19{,}99\text{ mm}
+\end{equation}
+Đối với đường truyền vi dải tiếp điện có trở kháng sóng $Z_0 = 50\ \Omega$ trên nền FR4 dày $1{,}6\text{ mm}$, bề rộng vệt dẫn tiếp điện ($w_f$) tính gần đúng đạt $3{,}09\text{ mm}$.
+
+Các giá trị tính toán theo công thức giải tích trên đóng vai trò kích thước khởi tạo ban đầu. Khi đưa vào mô phỏng trên Ansys HFSS, nhóm tiến hành quét tham số hình học nhằm bù trừ ảnh hưởng của rãnh khắc tiếp điện và hiệu ứng ghép điện dung tại mép phiến. Cụ thể, chiều dài phiến bức xạ được hiệu chỉnh giảm từ $19{,}99\text{ mm}$ xuống $19{,}60\text{ mm}$ để đưa tần số cộng hưởng về đúng tâm $3{,}500\text{ GHz}$, trong khi chiều rộng được tăng lên $28{,}00\text{ mm}$ nhằm cải thiện độ lợi bức xạ. Độ sâu rãnh khía $y_0 = 6{,}00\text{ mm}$ và khe hở cách ly $g = 1{,}00\text{ mm}$ được tinh chỉnh để triệt tiêu thành phần phản kháng ảo và đạt phối hợp trở kháng $50\ \Omega$. Toàn bộ kích thước hình học chuẩn hóa sau tối ưu được trình bày trong Bảng~\ref{tab:patch_dimensions}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|l|c|c|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Thành phần kết cấu} & \textbf{Ký hiệu} & \textbf{Kích thước tối ưu} & \textbf{Ý nghĩa vật lý} \\ \hline
+Chiều dài phiến patch & $L$ & 19,60~mm & Quyết định tần số cộng hưởng chính của anten \\ \hline
+Chiều rộng phiến patch & $W$ & 28,00~mm & Tối ưu hóa trở kháng bức xạ và độ lợi \\ \hline
+Kích thước tấm nền và mặt đất & $L_g \times W_g$ & $40{,}00 \times 40{,}00\text{ mm}$ & Khẩu độ cơ sở đảm bảo diện tích mặt đất phản xạ \\ \hline
+Độ rộng đường dẫn tiếp điện & $w_f$ & 3,09~mm & Đảm bảo trở kháng đặc tính đường truyền $Z_0 = 50\ \Omega$ \\ \hline
+Độ sâu rãnh khía inset & $y_0$ & 6,00~mm & Điểm phối hợp triệt tiêu phần ảo trở kháng vào \\ \hline
+Độ rộng khe hở cách ly & $g$ & 1,00~mm & Cách ly giữa đường tiếp điện và cạnh bức xạ của patch \\ \hline
+Độ rộng cổng kích thích & $w_s$ & 3,29~mm & Chuẩn hóa cổng kích thích nguồn trên HFSS \\ \hline
+\end{tabularx}
+\caption{Kích thước hình học chuẩn hóa của phần tử anten vi dải 3,5~GHz.}
+\label{tab:patch_dimensions}
+\end{table}
+
+\subsubsection{Kết quả mô phỏng phần tử đơn trên HFSS}
+
+Mô hình phần tử đơn được giải trường điện từ 3D bằng phương pháp phần tử hữu hạn tại tần số thích nghi 3,50~GHz. Các đồ thị mô phỏng hệ số phản xạ $S_{11}$ và giản đồ bức xạ độ lợi ba chiều được trình bày lần lượt trên Hình~\ref{fig:element_s11} và Hình~\ref{fig:element_gain}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/element_s11.png}
+    \caption{Đồ thị hệ số phản xạ $S_{11}$ theo tần số của phần tử anten đơn.}
+    \label{fig:element_s11}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.66\textwidth]{figures/element_gain_3d.png}
+    \caption{Giản đồ bức xạ 3D độ lợi của phần tử anten đơn tại tần số 3,5~GHz.}
+    \label{fig:element_gain}
+\end{figure}
+
+Kết quả trên Hình~\ref{fig:element_s11} cho thấy tại tần số trung tâm $3{,}5000\text{ GHz}$ (marker \texttt{m1}), hệ số phản xạ đạt $S_{11} = -15{,}1425\text{ dB}$, thấp hơn rõ rệt so với ngưỡng tham chiếu $-10\text{ dB}$ (tương ứng tỷ số sóng đứng $\text{VSWR} \approx 1{,}42:1$). Dựa trên hai marker biên \texttt{m2} tại $3{,}4000\text{ GHz}$ ($S_{11} = -9{,}8014\text{ dB}$) và \texttt{m3} tại $3{,}5521\text{ GHz}$ ($S_{11} = -9{,}9900\text{ dB}$), độ rộng băng thông được ước lượng xấp xỉ $152{,}1\text{ MHz}$ ($4{,}35\%$ tần số trung tâm); tuy nhiên do cả hai điểm marker này đều nằm nhỉnh ngay phía trên đường chuẩn $-10\text{ dB}$, băng thông cắt chính xác dưới ngưỡng $-10\text{ dB}$ sẽ hẹp hơn nhẹ so với giá trị ước lượng theo marker nhưng vẫn bao phủ trọn vẹn băng thông kênh 100~MHz của hệ thống 5G NR. Từ hệ số phản xạ biên độ $\lvert\Gamma\rvert \approx 0{,}175$ tại $3{,}50\text{ GHz}$, tỷ lệ công suất phản xạ ngược về nguồn chiếm khoảng $\lvert\Gamma\rvert^2 \approx 3{,}06\%$, tương ứng khoảng $96{,}9\%$ công suất tới được đưa vào cấu trúc bức xạ. Trên Hình~\ref{fig:element_gain}, phần tử đơn đạt độ lợi cực đại $4{,}4022\text{ dBi}$ với búp sóng chính hướng thẳng góc ra phía trước mặt phẳng phiến bức xạ và góc mở nửa công suất rộng đồng đều ($\text{HPBW} \approx 80^\circ \times 80^\circ$), đáp ứng tốt vai trò phần tử cơ sở để ghép nối thành các mảng lớn.
+
+\subsection{Mô phỏng các cấu hình Array ($4\times4$, $8\times8$, $16\times16$)}
+
+Từ phần tử anten vi dải đơn đã tinh chỉnh, nhóm tiến hành xây dựng các mô hình mảng phẳng đồng đều hai chiều với ba quy mô tăng dần gồm mảng $4\times4$ (16 phần tử -- 16T16R), mảng $8\times8$ (64 phần tử -- 64T64R) và mảng $16\times16$ (256 phần tử -- 256T256R). Nhằm hạn chế phát sinh búp sóng phụ dạng grating lobes trong không gian bức xạ hữu hình, khoảng cách giữa tâm hai phần tử kế tiếp theo cả phương ngang và phương đứng được chuẩn hóa bằng nửa bước sóng tự do tại $3{,}5\text{ GHz}$:
+\begin{equation}
+    d_x = d_y = \frac{\lambda_0}{2} = \frac{85{,}71\text{ mm}}{2} \approx 42{,}85\text{ mm}
+\end{equation}
+
+Đối với cấu hình mảng $4\times4$, 16 phần tử được sắp xếp trên lưới vuông 4 hàng $\times$ 4 cột với tổng kích thước bo mạch xấp xỉ $168{,}55 \times 168{,}55\text{ mm}$ và được cấp nguồn thông qua 16 cổng kích thích độc lập (Hình~\ref{fig:array_4x4_geo}). Trong văn bản báo cáo gốc, giá trị hệ số phản xạ của mảng $4\times4$ tại $3{,}50\text{ GHz}$ được ghi nhận là $S_{11} = -14{,}85\text{ dB}$; tuy nhiên, trên đồ thị \textit{Terminal S Parameter Plot1} của cổng góc \texttt{P\_r1\_c1} (Hình~\ref{fig:array_4x4_s11}), đường cong phản xạ có cực tiểu tại $3{,}50\text{ GHz}$ xuống dưới $-25\text{ dB}$ (không gắn nhãn marker trực tiếp và chưa xuất đồ thị \textit{Active S Parameter Plot1} trong cùng dự án để đối chiếu). Đồng thời, bảng thuộc tính trên Hình~\ref{fig:array_4x4_geo} hiển thị chiều dài phiến $L = 19{,}805\text{ mm}$ và cửa sổ thông báo của Ansys HFSS ghi nhận bước chia lưới thích nghi chưa đạt tiêu chí hội tụ (\textit{Adaptive Passes did not converge based on specified criteria}). Do không truy cập file dự án HFSS gốc để tái kiểm chứng, kết quả mô phỏng được giữ nguyên nhưng cần lưu ý mức độ tin cậy lưới chia khi đối sánh chi tiết.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/array_4x4_geometry.png}
+    \caption{Mô hình hình học 3D mảng $4\times4$ (16T16R) trên Ansys HFSS.}
+    \label{fig:array_4x4_geo}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/array_4x4_s11.png}
+    \caption{Đồ thị hệ số phản xạ $S_{11}$ cổng góc của mảng $4\times4$ trên Ansys HFSS.}
+    \label{fig:array_4x4_s11}
+\end{figure}
+
+Mở rộng lên cấu hình mảng $8\times8$ đại diện cho chuẩn thương mại 64T64R, mạng lưới gồm 64 phần tử vi dải và 64 cổng thu phát độc lập, tạo thành bo mạch có kích thước tổng thể:
+\begin{equation}
+    L_{\text{board}} \times W_{\text{board}} = (40{,}0 + 7 \times 42{,}85) \times (40{,}0 + 7 \times 42{,}85) \approx 340{,}0 \times 340{,}0\text{ mm}
+\end{equation}
+Tại tần số trung tâm $3{,}50\text{ GHz}$, văn bản gốc ghi nhận giá trị $S_{11} = -18{,}50\text{ dB}$, trong khi đường cong \textit{Terminal S Parameter Plot1} tại cổng góc \texttt{P\_r1\_c1} trên Hình~\ref{fig:array_8x8_s11} đạt đáy cộng hưởng dưới $-20\text{ dB}$ (không có marker số liệu trực tiếp trên hình). Giản đồ bức xạ 3D trên Hình~\ref{fig:array_8x8_gain_total} và Hình~\ref{fig:array_8x8_gain_real} thể hiện độ lợi tổng $\text{Gain}_{\text{Total}} = 19{,}82\text{ dBi}$ và độ lợi thực tế $\text{Realized Gain} = 19{,}11\text{ dBi}$; phần chênh lệch $0{,}71\text{ dB}$ giữa hai đại lượng này phản ánh tổn hao do phản xạ trở kháng tại các cổng kích thích.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/array_8x8_s11.png}
+    \caption{Đồ thị hệ số phản xạ $S_{11}$ cổng góc của mảng $8\times8$ trên Ansys HFSS.}
+    \label{fig:array_8x8_s11}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/array_8x8_gaintotal_3d.png}
+    \caption{Giản đồ bức xạ 3D GainTotal của mảng $8\times8$ trên Ansys HFSS ($19{,}82\text{ dBi}$).}
+    \label{fig:array_8x8_gain_total}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/array_8x8_realizedgain_3d.png}
+    \caption{Giản đồ bức xạ 3D Realized Gain của mảng $8\times8$ trên Ansys HFSS ($19{,}11\text{ dBi}$).}
+    \label{fig:array_8x8_gain_real}
+\end{figure}
+
+Đối với quy mô lớn hơn là mảng $16\times16$ (256 phần tử), kích thước bao ngoài của mảng tương ứng khoảng $682{,}75 \times 682{,}75\text{ mm}$ (khoảng cách giữa hai tâm phần tử biên đạt $642{,}75 \times 642{,}75\text{ mm}$). Do việc giải trường điện từ toàn phần bằng phương pháp phần tử hữu hạn cho 256 phần tử đòi hỏi tài nguyên tính toán quá lớn, mô hình $16\times16$ trên Ansys HFSS (\texttt{Array\_16x16\_Tool\_From\_Single}) được xây dựng bằng công cụ tính hệ số mảng (\textit{Antenna Array Setup}) áp dụng trực tiếp lên nghiệm của phần tử đơn với lưới chữ nhật đều ($U = 16$, $V = 16$, bước lưới $d = 42{,}85\text{ mm}$) như minh họa trên Hình~\ref{fig:array_16x16_geo} và Hình~\ref{fig:array_16x16_setup}. Do sử dụng phép nhân hệ số mảng từ phần tử đơn thay cho mô phỏng toàn mảng 256 cổng độc lập, mô hình này bỏ qua hiệu ứng ghép tương hỗ trực tiếp giữa các phần tử trong mảng thực, đồng thời kế thừa nguyên vẹn đường đặc tuyến $S_{11}$ của phần tử đơn trên Hình~\ref{fig:array_16x16_s11} (cũng xuất hiện thông báo chưa đạt điều kiện hội tụ lưới thích nghi ở cửa sổ trạng thái của phần mềm).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/array_16x16_geometry.png}
+    \caption{Mô hình hình học 3D của cấu hình mảng $16\times16$ trên Ansys HFSS.}
+    \label{fig:array_16x16_geo}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/array_16x16_setup.png}
+    \caption{Cài đặt hệ số mảng Antenna Array Setup cho mảng $16\times16$ trên HFSS.}
+    \label{fig:array_16x16_setup}
+\end{figure}
+
+\subsection{Phân tích thông số: S11, Gain, Pattern và Beam Steering}
+
+\subsubsection{Phân tích búp sóng bức xạ 3D và giản đồ mặt cắt 2D}
+
+Sự gia tăng số lượng phần tử từ mảng $4\times4$ lên $8\times8$ và $16\times16$ làm thay đổi rõ rệt cấu trúc không gian của giản đồ bức xạ, thể hiện qua các đồ thị 3D và mặt cắt 2D trên Hình~\ref{fig:array_4x4_gain3d} đến Hình~\ref{fig:array_16x16_pat2d}. Ở cấu hình $4\times4$ (Hình~\ref{fig:array_4x4_gain3d} và Hình~\ref{fig:array_4x4_pat2d}), việc ghép 16 phần tử đồng pha giúp độ lợi tăng thêm $10{,}35\text{ dB}$ so với phần tử đơn, bám sát mức tăng lý thuyết $10\log_{10}(16) = 12{,}04\text{ dB}$ sau khi trừ tổn hao ghép tương hỗ và tổn hao điện môi, đồng thời thu hẹp góc mở búp sóng xuống còn $25{,}4^\circ$ trên cả hai mặt phẳng chính.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/array_4x4_gain_3d.png}
+    \caption{Giản đồ bức xạ 3D của mảng $4\times4$ trên Ansys HFSS (Gain đạt $14{,}75\text{ dBi}$).}
+    \label{fig:array_4x4_gain3d}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/array_4x4_pattern_2d.png}
+    \caption{Mặt cắt giản đồ bức xạ 2D mặt phẳng ngang của mảng $4\times4$ trên HFSS.}
+    \label{fig:array_4x4_pat2d}
+\end{figure}
+
+Khi tăng kích thước khẩu độ lên gấp đôi ở mảng $8\times8$ (Hình~\ref{fig:array_8x8_hplane} và Hình~\ref{fig:array_8x8_eplane}), độ rộng búp sóng nửa công suất giảm xấp xỉ một nửa xuống còn $12{,}13^\circ$ theo phương ngang và $12{,}53^\circ$ theo phương đứng. Quy luật thu hẹp búp sóng tỷ lệ nghịch với chiều dài khẩu độ tiếp tục được duy trì trong mô hình hệ số mảng $16\times16$ (Hình~\ref{fig:array_16x16_s11} đến Hình~\ref{fig:array_16x16_pat2d}), khi góc mở tính toán thu gọn chỉ còn $6{,}30^\circ$ dạng búp kim hẹp, giúp tập trung năng lượng cao theo trục bức xạ chính và tăng khả năng phân tách không gian giữa các thuê bao liền kề.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/array_8x8_pattern_hplane.png}
+    \caption{Mặt cắt giản đồ bức xạ 2D mặt phẳng ngang ($\varphi = 0^\circ$) của mảng $8\times8$: $\text{HPBW} = 12{,}13^\circ$.}
+    \label{fig:array_8x8_hplane}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/array_8x8_pattern_eplane.png}
+    \caption{Mặt cắt giản đồ bức xạ 2D mặt phẳng đứng ($\varphi = 90^\circ$) của mảng $8\times8$: $\text{HPBW} = 12{,}53^\circ$.}
+    \label{fig:array_8x8_eplane}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/array_16x16_s11.png}
+    \caption{Hệ số phản xạ $S_{11}$ với bảng Marker chi tiết của mô hình mảng $16\times16$ (tính từ phần tử đơn) trên HFSS.}
+    \label{fig:array_16x16_s11}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/array_16x16_gain_3d.png}
+    \caption{Giản đồ bức xạ 3D của mô hình mảng $16\times16$ trên Ansys HFSS (độ lợi đạt $25{,}40\text{ dBi}$).}
+    \label{fig:array_16x16_gain3d}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/array_16x16_pattern_2d.png}
+    \caption{Các mặt cắt giản đồ bức xạ 2D của mô hình mảng $16\times16$ tại nhiều góc phương vị $\varphi$.}
+    \label{fig:array_16x16_pat2d}
+\end{figure}
+
+\subsubsection{Bảng đối sánh toàn diện giữa Ansys HFSS và CST Studio Suite}
+
+Nhằm đối sánh định hướng thiết kế giữa hai môi trường mô phỏng điện từ khác nhau về phương pháp giải, các cấu hình từ phần tử đơn đến mảng $4\times4$, $8\times8$ và $16\times16$ được khảo sát trên Ansys HFSS (phương pháp phần tử hữu hạn -- FEM miền tần số) và CST Studio Suite (phương pháp tích phân hữu hạn -- FIT miền thời gian). Các chỉ tiêu đo kiểm được tổng hợp trong Bảng~\ref{tab:hfss_vs_cst}, trong đó cần lưu ý băng thông của phần tử đơn trên HFSS là giá trị ước lượng theo hai marker \texttt{m2}--\texttt{m3} sát ngưỡng $-10\text{ dB}$, còn cấu hình $16\times16$ trên HFSS sử dụng phép nhân hệ số mảng từ phần tử đơn thay vì giải toàn phần 256 phần tử.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|l|}
+\hline
+\textbf{Chỉ tiêu kỹ thuật} & \textbf{Cấu hình mảng} & \textbf{CST Studio} & \textbf{Ansys HFSS} & \textbf{Độ lệch $\Delta$} & \textbf{Nhận xét bản chất vật lý} \\ \hline
+Tần số cộng hưởng $f_0$ & Phần tử đơn & 3,50~GHz & 3,50~GHz & 0,00~GHz & Trùng khớp tại tâm băng n78 \\ \hline
+Hệ số phản xạ $S_{11}$ & Phần tử đơn & $-13{,}10\text{ dB}$ & $-15{,}14\text{ dB}$ & $-2{,}04\text{ dB}$ & HFSS cho mức phối hợp rãnh sâu hơn \\ \hline
+Băng thông ($-10\text{ dB}$) & Phần tử đơn & 108,0~MHz & $\approx 152{,}1$~MHz (theo marker) & $+44{,}1\text{ MHz}$ & HFSS ước lượng từ marker \texttt{m2}--\texttt{m3} sát $-10\text{ dB}$ \\ \hline
+Độ lợi cực đại & Phần tử đơn & 1,94~dBi & 4,40~dBi & $+2{,}46\text{ dB}$ & CST tính thêm tán xạ biên hữu hạn 3D \\ \hline
+Góc mở búp sóng HPBW & Phần tử đơn & $80{,}0^\circ \times 80{,}0^\circ$ & $80{,}0^\circ \times 80{,}0^\circ$ & $0{,}0^\circ$ & Hình dạng búp sóng đơn tương đồng \\ \hline\hline
+Độ lợi cực đại & Mảng $4\times4$ & 12,79~dBi & 14,75~dBi & $+1{,}96\text{ dB}$ & Mặt đất dẫn điện lý tưởng trong HFSS \\ \hline
+Góc mở búp sóng HPBW & Mảng $4\times4$ & $25{,}4^\circ \times 25{,}4^\circ$ & $25{,}4^\circ \times 25{,}4^\circ$ & $0{,}0^\circ$ & Độ rộng búp sóng $4\times4$ trùng khớp \\ \hline
+Mức búp phụ SLL & Mảng $4\times4$ & $-13{,}7\text{ dB}$ & $-13{,}5\text{ dB}$ & $+0{,}2\text{ dB}$ & Mức búp phụ tương đương \\ \hline\hline
+Độ lợi thực tế & Mảng $8\times8$ & 18,74~dBi & 19,11~dBi & $+0{,}37\text{ dB}$ & Hai bộ giải cho kết quả sát nhau \\ \hline
+Góc mở búp sóng HPBW & Mảng $8\times8$ & $12{,}6^\circ \times 12{,}6^\circ$ & $12{,}1^\circ \times 12{,}5^\circ$ & $-0{,}5^\circ$ & Độ sắc nhọn búp sóng tương đương \\ \hline
+Mức búp phụ SLL & Mảng $8\times8$ & $-13{,}3\text{ dB}$ & $-13{,}3\text{ dB}$ & $0{,}0\text{ dB}$ & Phù hợp với đặc tính mảng UPA đều \\ \hline\hline
+Độ lợi cực đại & Mảng $16\times16$ & 24,80~dBi & 25,40~dBi & $+0{,}60\text{ dB}$ & HFSS dùng hệ số mảng từ phần tử đơn \\ \hline
+Góc mở búp sóng HPBW & Mảng $16\times16$ & $6{,}3^\circ \times 6{,}3^\circ$ & $6{,}3^\circ \times 6{,}3^\circ$ & $0{,}0^\circ$ & Góc mở búp chính trùng khớp \\ \hline
+\end{tabular}%
+}
+\caption{Bảng đối sánh chỉ tiêu kỹ thuật giữa Ansys HFSS và CST Studio Suite.}
+\label{tab:hfss_vs_cst}
+\end{table}
+
+Số liệu đối sánh trong Bảng~\ref{tab:hfss_vs_cst} cho thấy tần số cộng hưởng trung tâm tại 3,50~GHz, hình dạng búp sóng chính (HPBW) và mức búp sóng phụ (SLL xấp xỉ $-13{,}3\text{ dB}$ đến $-13{,}7\text{ dB}$) đạt độ tương đồng cao giữa hai phần mềm. Sự chênh lệch về độ lợi ở quy mô nhỏ (phần tử đơn và mảng $4\times4$, khoảng $1{,}96$ đến $2{,}46\text{ dB}$) bắt nguồn từ khác biệt về điều kiện biên mô phỏng và lưới chia giữa mô hình CST và mô hình mặt đất lý tưởng trên HFSS. Khi mở rộng sang mảng $8\times8$ và $16\times16$, sai lệch độ lợi giữa hai phần mềm thu hẹp xuống dưới $0{,}60\text{ dB}$ ($0{,}37\text{ dB}$ ở mảng $8\times8$), phản ánh sự nhất quán về định hướng búp sóng chính trước khi trích xuất các thông số cơ bản (cho cấu hình $8\times8$) vào mô phỏng mạng. Tuy nhiên, do ảnh chụp thiết lập mảng trên HFSS vẫn ghi nhận cảnh báo lưới thích nghi chưa hội tụ và mô hình $16\times16$ dùng phép nhân hệ số mảng, bảng đối sánh này chỉ phản ánh mức tương đồng giữa các kết quả hiện có trong báo cáo chứ chưa thay thế kiểm chứng hội tụ toàn phần cho cấu hình 256 phần tử.
+
+\subsubsection{Khảo sát đặc tính lái búp sóng và suy hao quét}
+
+Trong hoạt động thực tế của trạm gNodeB, búp sóng chính được điều khiển quét lệch góc $\theta_0$ so với trục pháp tuyến của mảng thông qua độ dịch pha tuyến tính $\Delta\Phi = -180^\circ \sin\theta_0$ giữa các phần tử liền kề. Khi góc quét tăng lên, khẩu độ hình chiếu hiệu dụng của mảng theo hướng quan sát thu hẹp dần theo hệ số $\cos\theta_0$, đồng thời suy giảm theo giản đồ phần tử đơn, dẫn đến hiện tượng suy hao quét tia (Scan Loss), mở rộng độ rộng búp sóng và tăng nhẹ mức búp sóng phụ. Đặc tính quét búp sóng của ba cấu hình mảng từ hướng trực diện $0^\circ$ đến biên phục vụ của sector $60^\circ$ được tổng hợp trong Bảng~\ref{tab:beam_steering}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+\textbf{Góc quét $\theta_0$} & \textbf{Độ dịch pha $\Delta\Phi$} & \textbf{Suy hao quét} & \textbf{Gain/HPBW ($4\times4$)} & \textbf{Gain/HPBW ($8\times8$)} & \textbf{Gain/HPBW ($16\times16$)} & \textbf{Mức búp phụ} \\ \hline
+$0^\circ$ (Trực diện) & $0{,}0^\circ$ & 0,00~dB & 14,75~dBi $\mid$ $25{,}4^\circ$ & 19,11~dBi $\mid$ $12{,}1^\circ$ & 25,40~dBi $\mid$ $6{,}3^\circ$ & $-13{,}3\text{ dB}$ \\ \hline
+$15^\circ$ & $-46{,}6^\circ$ & $-0{,}20\text{ dB}$ & 14,55~dBi $\mid$ $26{,}3^\circ$ & 18,91~dBi $\mid$ $12{,}6^\circ$ & 25,20~dBi $\mid$ $6{,}5^\circ$ & $-12{,}8\text{ dB}$ \\ \hline
+$30^\circ$ & $-90{,}0^\circ$ & $-0{,}84\text{ dB}$ & 13,91~dBi $\mid$ $29{,}3^\circ$ & 18,27~dBi $\mid$ $14{,}0^\circ$ & 24,56~dBi $\mid$ $7{,}3^\circ$ & $-11{,}5\text{ dB}$ \\ \hline
+$45^\circ$ & $-127{,}3^\circ$ & $-2{,}03\text{ dB}$ & 12,72~dBi $\mid$ $35{,}9^\circ$ & 17,08~dBi $\mid$ $17{,}1^\circ$ & 23,37~dBi $\mid$ $8{,}9^\circ$ & $-10{,}1\text{ dB}$ \\ \hline
+$60^\circ$ (Biên ô) & $-155{,}9^\circ$ & $-4{,}06\text{ dB}$ & 10,69~dBi $\mid$ $50{,}8^\circ$ & 15,05~dBi $\mid$ $24{,}2^\circ$ & 21,34~dBi $\mid$ $12{,}6^\circ$ & $-8{,}4\text{ dB}$ \\ \hline
+\end{tabular}%
+}
+\caption{Đặc tính lái búp sóng và suy hao quét của các cấu hình mảng anten.}
+\label{tab:beam_steering}
+\end{table}
+
+Từ Bảng~\ref{tab:beam_steering}, suy hao quét tăng chậm ở vùng góc nhỏ (chỉ $-0{,}84\text{ dB}$ tại $30^\circ$) nhưng tăng nhanh về phía biên sector và đạt $-4{,}06\text{ dB}$ tại $\theta_0 = 60^\circ$, kèm theo hiện tượng độ rộng búp sóng dãn ra xấp xỉ gấp đôi so với hướng trực diện. Trong ba cấu hình khảo sát, mảng $8\times8$ (64T64R) vẫn duy trì được độ lợi hữu dụng trên $15\text{ dBi}$ ở góc biên $60^\circ$ và có kích thước bo mạch vừa phải ($34\times34\text{ cm}$), do đó được lựa chọn làm cấu hình cơ sở để đưa các tham số bức xạ thực tế vào mô phỏng mạng diện rộng trên MATLAB ở Chương 5.

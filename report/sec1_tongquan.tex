@@ -1,0 +1,36 @@
+\subsection{Mục tiêu bài tập lớn}
+
+Bài tập lớn hướng đến mục tiêu giúp sinh viên tiếp cận và vận dụng trọn vẹn quy trình thiết kế, mô phỏng và quy hoạch mạng thông tin di động thế hệ thứ năm (5G NR) cho một khu vực đô thị có mật độ lưu lượng cao, cụ thể là khu vực xung quanh Cảng hàng không quốc tế Tân Sơn Nhất, Thành phố Hồ Chí Minh. Thông qua đề tài này, sinh viên rèn luyện khả năng kết hợp kiến thức lý thuyết về mạng tế bào, mô hình truyền sóng vô tuyến, suy hao đường truyền, can nhiễu đồng kênh, công nghệ Massive MIMO và kỹ thuật tạo búp sóng để đánh giá tác động trực tiếp của cấu hình mảng anten lên hiệu năng tổng thể của mạng vô tuyến.
+
+Để giải quyết bài toán từ tầng vật lý của phần tử bức xạ đến tầng hệ thống mạng đa ô, quy trình thực hiện của nhóm kết hợp chặt chẽ ba nhóm công cụ kỹ thuật chuyên dụng. Trước hết, Google Earth được sử dụng để khảo sát địa hình thực địa, xác định ranh giới vùng nghiên cứu, phân tích mật độ công trình, hành lang tĩnh không an toàn bay và lựa chọn các vị trí đặt trạm gốc gNodeB khả thi. Tiếp theo, phần mềm Ansys HFSS (kết hợp đối sánh chéo trên CST Studio Suite) đảm nhiệm việc thiết kế chi tiết phần tử anten vi dải tại tần số 3,5~GHz, xây dựng các cấu hình mảng phẳng đồng đều với quy mô $4\times4$, $8\times8$ và $16\times16$, đồng thời trích xuất các tham số điện từ thực tế gồm hệ số phản xạ $S_{11}$, băng thông, độ lợi, giản đồ bức xạ ba chiều và suy hao khi lái búp sóng. Cuối cùng, các thông số bức xạ thực tế từ HFSS và tọa độ trạm quy hoạch từ Google Earth được tích hợp vào môi trường MATLAB (cùng 5G Toolbox và Mapping Toolbox) nhằm mô phỏng kênh truyền đô thị, phân bố công suất thu RSRP, bản đồ vùng phủ, tỷ số tín hiệu trên can nhiễu và tạp âm SINR, hiệu suất phổ, thông lượng người dùng và tổng dung lượng mạng.
+
+\subsection{Yêu cầu kỹ thuật mạng 5G NR (Coverage, SINR, Capacity)}
+
+Hệ thống mạng 5G NR đô thị trong đề tài được thiết lập hướng đến kịch bản dịch vụ băng rộng di động nâng cao (eMBB) tại khu vực trung tâm đô thị và đầu mối giao thông trọng điểm. Các chỉ tiêu kỹ thuật mục tiêu được xây dựng dựa trên hệ thống tiêu chuẩn 3GPP (TS~38.300, TS~38.211, TS~38.214, TR~38.901) và khuyến nghị ITU-R M.2410-0 cho giao diện vô tuyến IMT-2020, được tổng hợp chi tiết trong Bảng~\ref{tab:system_requirements}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|}
+\hline
+\textbf{Thông số / Chỉ tiêu kỹ thuật} & \textbf{Ký hiệu} & \textbf{Giá trị yêu cầu} & \textbf{Đơn vị} \\ \hline
+Tần số sóng mang trung tâm (băng n78) & $f_0$ & 3,5 & GHz \\ \hline
+Băng thông kênh truyền quy hoạch & $B$ & 100 & MHz \\ \hline
+Khoảng cách sóng mang con ($\mu = 1$) & $\Delta f$ & 30 & kHz \\ \hline
+Số sóng mang con dữ liệu hoạt động (273 PRB $\times$ 12) & $N_{\text{SC}}$ & 3.276 & sóng mang con \\ \hline
+Công suất phát tổng trạm Macro & $P_{\text{Tx}}$ & 46 & dBm \\ \hline
+Bán kính ô cơ sở ước tính (UMa-NLOS) & $R_{\text{cell}}$ & $\approx 350$ & m \\ \hline
+Ngưỡng mức thu tín hiệu tham chiếu tối thiểu & $\text{RSRP}_{\text{th}}$ & $-105$ & dBm \\ \hline
+Tỷ lệ điểm đạt chuẩn chất lượng ($\text{SINR} \ge 0\text{ dB}$) & -- & $> 75$ & \% \\ \hline
+Số luồng ghép kênh không gian MU-MIMO (64T64R) & $K$ & 8 & Luồng \\ \hline
+Dung lượng đường xuống trung bình mỗi sector & $C_{\text{sector}}$ & $0{,}90 - 1{,}0$ & Gbit/s \\ \hline
+Thông lượng trải nghiệm người dùng trung bình & $R_{\text{UE,TB}}$ & $\approx 100$ & Mbit/s \\ \hline
+\end{tabularx}
+\caption{Tổng hợp các thông số và yêu cầu kỹ thuật của hệ thống 5G NR đô thị.}
+\label{tab:system_requirements}
+\end{table}
+
+Việc lựa chọn dải tần FR1 thuộc băng tần chuẩn n78 tại tần số trung tâm 3,5~GHz với độ rộng băng thông 100~MHz nhằm đạt được sự cân bằng hợp lý giữa cự ly phủ sóng ngoài trời và dung lượng truyền tải dữ liệu cao. Khoảng cách sóng mang con 30~kHz ứng với tham số $\mu = 1$ giúp rút ngắn thời gian một khe truyền dẫn xuống còn 0,5~ms (mỗi khung vô tuyến 10~ms gồm 10 khung con và mỗi khung con chứa 2 khe), qua đó giảm độ trễ lớp vật lý và thích nghi tốt với đặc tính kênh truyền đô thị đa đường ở băng tần C.
+
+Về phương diện vùng phủ và chất lượng liên kết, ngưỡng $\text{RSRP} \ge -105\text{ dBm}$ được áp dụng làm điều kiện tiên quyết để thiết bị người dùng duy trì đồng bộ khung và bám kênh vô tuyến ổn định, hướng tới mục tiêu phủ kín vùng lõi khu vực khảo sát và hạn chế các vùng lõm sóng ngoài trời. Tuy nhiên, trong mạng tế bào mật độ cao, mức thu mạnh không tự động bảo đảm chất lượng truyền dẫn tốt do ảnh hưởng của can nhiễu đồng kênh giữa các ô liền kề. Vì vậy, hệ thống đặt mục tiêu trên 75\% khu vực khảo sát đạt $\text{SINR} \ge 0\text{ dB}$, đồng thời chú trọng cải thiện mức SINR tại phân vị 5\% (vùng rìa ô) nhằm hạn chế suy giảm tốc độ truyền dữ liệu. Trong phần tính toán dung lượng mạng, cấu hình trạm gốc Massive MIMO 64T64R được mô hình hóa với giả thiết ghép kênh không gian đa người dùng hỗ trợ 8 luồng song song mỗi sector kết hợp điều chế tối đa 256-QAM theo bảng CQI~2 của chuẩn 3GPP TS~38.214, còn một phần tử tài nguyên (RE) tương ứng với một sóng mang con trên một ký hiệu OFDM trong số 3.276 sóng mang con dữ liệu hoạt động trên băng thông 100~MHz.

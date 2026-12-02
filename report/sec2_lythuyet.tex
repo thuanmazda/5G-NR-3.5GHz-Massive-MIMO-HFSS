@@ -1,0 +1,182 @@
+\subsection{Kiến trúc và đặc điểm 5G NR}
+
+\subsubsection{Kiến trúc tổng thể mạng 5G NR}
+
+Tiêu chuẩn giao diện vô tuyến 5G NR được tổ chức 3GPP thiết kế nhằm đáp ứng đồng thời ba kịch bản dịch vụ trụ cột với các yêu cầu kỹ thuật đặc thù:
+\begin{itemize}
+    \item \textbf{Truyền thông băng rộng di động nâng cao (eMBB):} Tập trung cung cấp tốc độ truyền tải dữ liệu cao (tốc độ đỉnh lý thuyết từ 10 đến 20~Gbps) và băng thông rộng cho các ứng dụng video độ phân giải cao, thực tế ảo và truyền dữ liệu dung lượng lớn.
+    \item \textbf{Truyền thông độ trễ thấp và độ tin cậy cực cao (URLLC):} Đáp ứng yêu cầu độ trễ vô tuyến dưới 1~ms cùng độ tin cậy kết nối $99{,}999\%$ cho điều khiển tự động hóa công nghiệp, y tế từ xa và phương tiện giao thông thông minh.
+    \item \textbf{Truyền thông máy số lượng lớn (mMTC):} Tối ưu cho các mạng cảm biến và Internet vạn vật với mật độ kết nối lên tới 1 triệu thiết bị trên mỗi kilômét vuông, chu kỳ truyền ngắn và mức tiêu thụ năng lượng thấp.
+\end{itemize}
+
+Theo chuẩn 3GPP TS~38.300, kiến trúc tổng thể của mạng 5G được phân tách thành hai phân hệ chính là mạng lõi thế hệ mới (5GC) và mạng truy nhập vô tuyến thế hệ mới (NG-RAN). Mạng lõi 5GC được xây dựng theo kiến trúc hướng dịch vụ với các khối chức năng ảo hóa, trong đó AMF đảm nhiệm quản lý truy cập, xác thực và di động; UPF chịu trách nhiệm định tuyến và chuyển tiếp lưu lượng mặt phẳng dữ liệu người dùng; còn SMF quản lý phiên kết nối và điều khiển hoạt động của UPF. Kết nối xuống bên dưới là mạng truy nhập vô tuyến NG-RAN bao gồm các trạm gốc 5G tiêu chuẩn (gNodeB) và các trạm ng-eNB. Trạm gNodeB thực hiện các chức năng quản lý tài nguyên vô tuyến, điều chế, mã hóa kênh, định thời gói tin và điều khiển búp sóng hướng về thiết bị người dùng (UE) thông qua giao diện vô tuyến 5G NR-Uu. Các phân hệ này liên thông qua hai giao diện chuẩn hóa là giao diện NG (chia thành NG-C cho điều khiển tới AMF và NG-U cho dữ liệu tới UPF) để kết nối giữa NG-RAN với 5GC, và giao diện Xn để kết nối ngang hàng trực tiếp giữa các trạm gNodeB lân cận phục vụ chuyển giao ô và phối hợp giảm can nhiễu.
+
+\subsubsection{Các đặc điểm kỹ thuật chính của 5G NR}
+
+Để hỗ trợ đồng thời nhiều loại hình dịch vụ trên cùng một hạ tầng vật lý, 5G NR được trang bị một số cải tiến kỹ thuật cốt lõi so với các thế hệ mạng trước đây. Trước hết, phổ tần hoạt động được mở rộng và chia làm hai dải chính. Dải tần FR1 (dưới 6~GHz, từ 410~MHz đến 7125~MHz, với dải 3,3~GHz -- 3,8~GHz thuộc băng n78) có bước sóng dài hơn nên suy hao truyền sóng thấp hơn và khả năng xuyên qua vật cản đô thị tốt hơn, phù hợp triển khai phủ sóng diện rộng với bán kính ô lớn. Ngược lại, dải tần FR2 (sóng milimét từ 24,25~GHz đến 71~GHz) cung cấp băng thông liên tục lên tới 400~MHz nhưng chịu suy hao truyền sóng rất mạnh, do đó chủ yếu phục vụ các điểm nóng dung lượng cự ly ngắn. Trên một sóng mang đơn thuộc dải FR1, 5G NR hỗ trợ băng thông kênh lên tới 100~MHz (gấp năm lần mức tối đa 20~MHz của LTE), tạo tiền đề gia tăng đáng kể thông lượng truyền dẫn.
+
+Bên cạnh việc mở rộng băng thông, 5G NR áp dụng cấu trúc phân khoảng sóng mang con linh hoạt cho phép thay đổi khoảng cách sóng mang con $\Delta f$ theo quy luật:
+\begin{equation}
+    \Delta f = 15 \times 2^\mu \quad (\text{kHz})
+\end{equation}
+với chỉ số $\mu \in \{0, 1, 2, 3, 4\}$. Khi $\mu$ tăng từ 0 đến 4, khoảng cách sóng mang con mở rộng từ 15~kHz lên 30~kHz, 60~kHz, 120~kHz và 240~kHz, đồng thời khoảng thời gian một khe truyền dẫn rút ngắn tương ứng theo tỷ lệ $1/2^\mu\text{ ms}$. Trong đó, cấu hình $\mu = 1$ ($\Delta f = 30\text{ kHz}$, khe thời gian 0,5~ms) thường được sử dụng cho dải tần 3,5~GHz ở khu vực đô thị, còn $\mu = 3$ và $\mu = 4$ dành cho băng tần sóng milimét FR2. Ngoài ra, công nghệ phân lớp mạng cho phép tạo lập nhiều mạng logic độc lập trên cùng hạ tầng vật lý dùng chung, giúp tối ưu hóa tài nguyên băng thông và độ trễ riêng biệt cho từng nhóm ứng dụng.
+
+\subsection{Nguyên lý Massive MIMO và Beamforming}
+
+\subsubsection{Khái niệm Massive MIMO và tính chất trực giao tiệm cận}
+
+Hệ thống MIMO truyền thống thường chỉ triển khai một số lượng hạn chế phần tử anten tại trạm phát và máy thu ($2\times2$, $4\times4$ hoặc $8\times8$). Ngược lại, Massive MIMO trang bị cho trạm gốc một số lượng anten rất lớn (hàng chục đến hàng trăm phần tử) để phục vụ đồng thời nhiều thiết bị người dùng trên cùng khối tài nguyên tần số -- thời gian thông qua kỹ thuật ghép kênh không gian đa người dùng (MU-MIMO), như minh họa trên Hình~\ref{fig:mimo_comparison}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/mimo_comparison.png}
+    \caption{So sánh giữa hệ thống MIMO truyền thống và Massive MIMO.}
+    \label{fig:mimo_comparison}
+\end{figure}
+
+Về mặt toán học, xét một trạm gốc có $M$ anten phát phục vụ đồng thời $K$ người dùng đơn anten ($M \gg K$) với ma trận kênh truyền $\mathbf{H} \in \mathbb{C}^{M \times K}$, trong đó véc-tơ cột $\mathbf{h}_k$ biểu diễn kênh truyền tới người dùng thứ $k$. Khi số lượng anten trạm phát tăng lên rất lớn ($M \to \infty$), theo định luật số lớn, tích vô hướng chuẩn hóa giữa hai véc-tơ kênh truyền của hai người dùng khác nhau tiệm cận về 0:
+\begin{equation}
+    \frac{\mathbf{h}_k^H \mathbf{h}_j}{M} \xrightarrow{M \to \infty} 
+    \begin{cases} 
+        \Vert\mathbf{h}_k\Vert^2 / M = \beta_k, & k = j \\ 
+        0, & k \neq j 
+    \end{cases}
+\end{equation}
+Tính chất trực giao tiệm cận này mang lại ba lợi ích vật lý quan trọng: can nhiễu giữa các người dùng bị triệt tiêu tự nhiên theo phương không gian; ảnh hưởng của fading quy mô nhỏ và tạp âm nhiệt ngẫu nhiên được làm phẳng đáng kể; và các bộ tiền mã hóa tuyến tính đơn giản như phối hợp liên hợp hay không ép đã có thể đạt gần giới hạn dung lượng lý thuyết của kênh truyền.
+
+\subsubsection{Kỹ thuật tạo búp sóng và lái búp sóng}
+
+Kỹ thuật tạo búp sóng điều khiển biên độ và góc pha kích thích cấp vào từng phần tử anten trong mảng nhằm định hướng năng lượng bức xạ điện từ trong không gian. Tại hướng mong muốn về phía thiết bị người dùng mục tiêu, các sóng điện từ từ từng phần tử kết hợp đồng pha tạo nên giao thoa tăng cường, hình thành búp sóng chính có độ lợi cao; trong khi tại các hướng không mong muốn, sự giao thoa ngược pha làm suy giảm mức bức xạ, qua đó hạn chế can nhiễu sang các người dùng và các ô lân cận.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figures/phased_array_wavefront.png}
+    \caption{Sơ đồ mảng anten pha và nguyên lý hình thành mặt sóng trễ trong kỹ thuật lái búp sóng.}
+    \label{fig:phased_array_wavefront}
+\end{figure}
+
+Xét một mảng anten thẳng đều gồm các phần tử đặt cách đều nhau một khoảng $d$ như trên Hình~\ref{fig:phased_array_wavefront}. Để búp sóng chính hướng về góc quét $\theta_0$ so với phương pháp tuyến, tín hiệu kích thích cấp cho phần tử thứ $n$ cần được dịch pha so với phần tử kế trước một lượng:
+\begin{equation}
+    \Delta\Phi = -k d \sin\theta_0 = -\frac{2\pi}{\lambda_0} d \sin\theta_0
+\end{equation}
+Khi khoảng cách giữa các phần tử được chuẩn hóa bằng nửa bước sóng tự do ($d = \lambda_0/2$), biểu thức độ lệch pha rút gọn thành:
+\begin{equation}
+    \Delta\Phi = -\pi \sin\theta_0 = -180^\circ \sin\theta_0
+\end{equation}
+Bằng cách thay đổi giá trị dịch pha này thông qua xử lý băng cơ sở hoặc mạch dịch pha cao tần, hệ thống có thể điều khiển búp sóng quét liên tục theo vị trí di chuyển của người dùng mà không cần xoay cơ khí cấu trúc anten.
+
+\subsection{Cấu trúc và đặc tính Massive MIMO Antenna Array}
+
+\subsubsection{Cấu trúc mảng phẳng đồng đều}
+
+Trong các trạm gốc Massive MIMO thực tế, các phần tử bức xạ thường được bố trí thành mảng phẳng hai chiều (UPA) dạng lưới chữ nhật gồm $M$ hàng và $N$ cột với khoảng cách phần tử theo hai phương lần lượt là $d_x$ và $d_y$. Theo nguyên lý nhân giản đồ, trường bức xạ tổng hợp của mảng anten $E_{\text{total}}(\theta, \varphi)$ bằng tích giữa trường bức xạ của phần tử đơn $E_{\text{element}}(\theta, \varphi)$ và hàm hệ số mảng $AF(\theta, \varphi)$:
+\begin{equation}
+    E_{\text{total}}(\theta, \varphi) = E_{\text{element}}(\theta, \varphi) \times AF(\theta, \varphi)
+\end{equation}
+Đối với mảng phẳng đồng đều $M \times N$, hệ số mảng được xác định bởi:
+\begin{equation}
+    AF(\theta, \varphi) = \sum_{m=0}^{M-1} \sum_{n=0}^{N-1} I_{mn} e^{j \left[ m \left( k d_x \sin\theta \cos\varphi + \beta_x \right) + n \left( k d_y \sin\theta \sin\varphi + \beta_y \right) \right]}
+\end{equation}
+Trong đó, $I_{mn}$ là biên độ kích thích tại phần tử $(m, n)$, $k = 2\pi/\lambda_0$ là số sóng trong không gian tự do, còn $\beta_x = -k d_x \sin\theta_0 \cos\varphi_0$ và $\beta_y = -k d_y \sin\theta_0 \sin\varphi_0$ là độ dịch pha tiến theo hai trục để hướng búp sóng chính về tọa độ góc $(\theta_0, \varphi_0)$.
+
+\subsubsection{Các thông số đặc trưng kỹ thuật của mảng anten}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figures/beamwidth_lobes.png}
+    \caption{Đồ thị búp sóng với các góc mở và búp phụ.}
+    \label{fig:beamwidth_lobes}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figures/spectral_efficiency_3d.png}
+    \caption{Quan hệ giữa số anten, người dùng và hiệu suất phổ.}
+    \label{fig:se_3d}
+\end{figure}
+
+Hiệu năng bức xạ của một mảng anten được đánh giá thông qua ba thông số kỹ thuật chủ yếu gồm độ lợi, độ rộng búp sóng nửa công suất và mức búp sóng phụ (minh họa trên Hình~\ref{fig:beamwidth_lobes}). Độ định hướng $D(\theta, \varphi)$ phản ánh khả năng tập trung công suất bức xạ theo một hướng xác định so với nguồn đẳng hướng, còn độ lợi $G(\theta, \varphi)$ tính thêm hiệu suất bức xạ $\eta_{\text{rad}}$ của cấu trúc anten:
+\begin{equation}
+    G(\theta, \varphi) = \eta_{\text{rad}} \cdot D(\theta, \varphi)
+\end{equation}
+Khi ghép $N_{\text{total}}$ phần tử đồng pha lý tưởng trên cùng mặt phẳng, độ lợi cực đại của mảng tăng xấp xỉ theo hàm logarit của tổng số phần tử:
+\begin{equation}
+    G_{\text{array}} \approx G_{\text{element}} + 10 \log_{10}(N_{\text{total}}) \quad (\text{dBi})
+\end{equation}
+Thông số thứ hai là độ rộng búp sóng nửa công suất (HPBW), biểu thị góc mở giữa hai hướng có mật độ công suất bức xạ giảm 3~dB so với đỉnh búp chính. Với mảng thẳng đồng pha có chiều dài khẩu độ $L$, góc mở búp sóng được ước tính gần đúng bằng:
+\begin{equation}
+    \text{HPBW} \approx 0{,}886 \frac{\lambda_0}{L} \quad (\text{rad}) \approx 50{,}8^\circ \frac{\lambda_0}{L}
+\end{equation}
+Công thức này cho thấy khi tăng số phần tử anten, khẩu độ mảng mở rộng làm búp sóng chính thu hẹp và tập trung năng lượng tốt hơn về phía người dùng, góp phần nâng cao hiệu suất phổ của hệ thống như xu hướng thể hiện trên Hình~\ref{fig:se_3d}. Cuối cùng, mức búp sóng phụ (SLL) biểu thị độ chênh lệch công suất giữa đỉnh búp phụ lớn nhất và đỉnh búp chính; đối với mảng cấp nguồn biên độ đều, mức SLL lý thuyết đạt khoảng $-13{,}3\text{ dB}$.
+
+\subsection{Mô hình kênh truyền và Path Loss đô thị}
+
+\subsubsection{Hiện tượng truyền sóng vô tuyến trong môi trường đô thị}
+
+Trong môi trường đô thị có mật độ xây dựng cao như khu vực quanh sân bay Tân Sơn Nhất, sóng vô tuyến truyền từ trạm gốc gNodeB tới thiết bị người dùng chịu ảnh hưởng đồng thời của ba cơ chế vật lý cơ bản: phản xạ khi sóng va chạm với các bề mặt phẳng lớn như tường tòa nhà, mặt đường bê tông hay kết cấu kim loại; nhiễu xạ khi sóng uốn cong qua các góc cạnh công trình để đi vào vùng bị che khuất; và tán xạ khi sóng gặp các vật thể có kích thước nhỏ hoặc bề mặt gồ ghề như tán lá cây và cột đèn giao thông.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figures/propagation_multipath.png}
+    \caption{Mô hình truyền sóng đa đường trong đô thị.}
+    \label{fig:multipath}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figures/uma_umi_scenarios.png}
+    \caption{Các kịch bản truyền sóng đô thị UMa và UMi theo 3GPP TR 38.901.}
+    \label{fig:uma_umi}
+\end{figure}
+
+Sự kết hợp của các cơ chế này tạo nên hiện tượng truyền sóng đa đường như minh họa trên Hình~\ref{fig:multipath}, khiến tín hiệu tại máy thu là chồng chập của nhiều tia sóng có biên độ, độ trễ và pha ngẫu nhiên. Sự biến thiên của tín hiệu thu được phân tách thành hai thành phần: fading quy mô lớn (gồm suy hao đường truyền theo khoảng cách và hiện tượng che khuất tuân theo phân phối chuẩn log-normal) và fading quy mô nhỏ (thăng trầm biên độ nhanh ở cự ly bước sóng, thường mô tả bằng phân phối Rayleigh khi không có tia trực thị hoặc Rician khi có tia trực thị mạnh).
+
+\subsubsection{Mô hình suy hao đường truyền 3GPP TR 38.901}
+
+Tiêu chuẩn 3GPP TR~38.901 thiết lập bộ mô hình kênh truyền chuẩn hóa cho dải tần từ 0,5~GHz đến 100~GHz. Đối với môi trường đô thị, hai kịch bản áp dụng phổ biến (Hình~\ref{fig:uma_umi}) là:
+\begin{itemize}
+    \item \textbf{Kịch bản UMa:} Áp dụng cho các trạm Macro có độ cao anten đặt cao hơn mặt bằng mái nhà xung quanh ($h_{\text{BS}} = 25\text{ m}$).
+    \item \textbf{Kịch bản UMi:} Áp dụng cho các trạm Micro hoặc Small cell đặt dưới hoặc ngang tầm mái nhà ($h_{\text{BS}} = 10\text{ m}$).
+\end{itemize}
+
+Đối với kịch bản UMa tại tần số sóng mang $f_c$ (GHz), khoảng cách ba chiều $d_{\text{3D}}$ và khoảng cách hình chiếu hai chiều $d_{\text{2D}}$ (mét), khoảng cách điểm gãy hiệu dụng được tính bởi:
+\begin{equation}
+    d'_{\text{BP}} = 4 h'_{\text{BS}} h'_{\text{UT}} \frac{f_c \times 10^9}{c}
+\end{equation}
+trong đó $h'_{\text{BS}} = h_{\text{BS}} - 1{,}0\text{ m}$, $h'_{\text{UT}} = h_{\text{UT}} - 1{,}0\text{ m}$ và $c = 3 \times 10^8\text{ m/s}$. Suy hao đường truyền được phân thành hai trường hợp phụ thuộc vào trạng thái tầm nhìn thẳng:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Trường hợp có đường truyền trực thị (UMa-LOS):}
+    \begin{equation}
+        \text{PL}_{\text{UMa-LOS}} = 
+        \begin{cases}
+            28{,}0 + 22 \log_{10}(d_{\text{3D}}) + 20 \log_{10}(f_c), & 10\text{ m} \le d_{\text{2D}} \le d'_{\text{BP}} \\
+            28{,}0 + 40 \log_{10}(d_{\text{3D}}) + 20 \log_{10}(f_c) - 9 \log_{10}\left( (d'_{\text{BP}})^2 + (h_{\text{BS}} - h_{\text{UT}})^2 \right), & d'_{\text{BP}} < d_{\text{2D}} \le 5\text{ km}
+        \end{cases}
+    \end{equation}
+    Độ lệch chuẩn của thành phần che khuất trong điều kiện LOS là $\sigma_{\text{SF}} = 4{,}0\text{ dB}$.
+
+    \item \textbf{Trường hợp không có đường truyền trực thị (UMa-NLOS):}
+    \begin{equation}
+        \text{PL}_{\text{UMa-NLOS}} = \max\left( \text{PL}_{\text{UMa-LOS}}, 13{,}54 + 39{,}08 \log_{10}(d_{\text{3D}}) + 20 \log_{10}(f_c) - 0{,}6 (h_{\text{UT}} - 1{,}5) \right)
+    \end{equation}
+    Độ lệch chuẩn che khuất trong điều kiện NLOS là $\sigma_{\text{SF}} = 6{,}0\text{ dB}$. Tổng suy hao đường truyền có xét biến ngẫu nhiên che khuất được biểu diễn là $\text{PL}(d) = \text{PL}_{0}(d) + \text{SF}$, với $\text{SF} \sim \mathcal{N}(0, \sigma_{\text{SF}}^2)$.
+\end{enumerate}
+
+\subsubsection{Cân bằng công suất đường truyền, RSRP và SINR}
+
+Trong mạng 5G NR, mức công suất thu tín hiệu tham chiếu (RSRP) trên mỗi phần tử tài nguyên (RE) được xác định dựa trên phương trình cân bằng công suất đường truyền:
+\begin{equation}
+    \text{RSRP} = P_{\text{Tx,RE}} + G_{\text{Tx}}(\theta, \varphi) + G_{\text{Rx}} - \text{PL} - L_{\text{misc}} \quad (\text{dBm})
+\end{equation}
+Trong đó, $P_{\text{Tx,RE}} = P_{\text{Tx,total}} - 10 \log_{10}(N_{\text{RE}})$ là công suất phát trên một sóng mang con dữ liệu (với $P_{\text{Tx,total}} = 46\text{ dBm}$ và $N_{\text{RE}} = 3276$ trong băng thông 100~MHz thì $P_{\text{Tx,RE}} \approx 10{,}85\text{ dBm}$); $G_{\text{Tx}}(\theta, \varphi)$ là độ lợi anten phát theo hướng tới điểm thu; $G_{\text{Rx}}$ là độ lợi anten máy thu người dùng (mặc định $0\text{ dBi}$); $\text{PL}$ là suy hao đường truyền và $L_{\text{misc}}$ là các tổn hao phụ khác như cáp, đầu nối hoặc xuyên tường.
+
+Bên cạnh mức thu tín hiệu, chất lượng liên kết vô tuyến tại máy thu phụ thuộc trực tiếp vào tỷ số tín hiệu trên can nhiễu và tạp âm (SINR):
+\begin{equation}
+    \text{SINR} = \frac{S}{I + N_0} = \frac{P_{\text{rx,serving}}}{\sum_{j \neq \text{serving}} P_{\text{rx},j} + N_0}
+\end{equation}
+Trong biểu thức trên, $S = P_{\text{rx,serving}}$ là công suất tín hiệu hữu ích thu được từ trạm phục vụ có mức RSRP lớn nhất, $I$ là tổng công suất can nhiễu đồng kênh phát sinh từ tất cả các trạm lân cận phát trên cùng dải tần, còn $N_0$ là công suất tạp âm nhiệt tính trên băng thông một phần tử tài nguyên $\Delta f = 30\text{ kHz}$:
+\begin{equation}
+    N_0 = -174 + 10 \log_{10}(\Delta f) + \text{NF} \quad (\text{dBm})
+\end{equation}
+Với hệ số tạp âm máy thu $\text{NF} = 6\text{ dB}$, công suất tạp âm nhiệt chuẩn trên một RE đạt giá trị $N_0 = -174 + 10\log_{10}(30 \times 10^3) + 6 = -123{,}23\text{ dBm}$.

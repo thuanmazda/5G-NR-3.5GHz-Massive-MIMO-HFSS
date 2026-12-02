@@ -1,0 +1,32 @@
+% Authentic MATLAB R2024b Editor Code Highlighting Style
+\definecolor{matlabbg}{RGB}{250, 250, 250}
+\definecolor{matlabframe}{RGB}{210, 210, 210}
+\definecolor{matlabkeyword}{RGB}{0, 0, 255}
+\definecolor{matlabcomment}{RGB}{34, 139, 34}
+\definecolor{matlabstring}{RGB}{160, 32, 240}
+\definecolor{matlabnumber}{RGB}{128, 128, 128}
+
+\lstdefinestyle{matlabstyle}{
+    language=Matlab,
+    backgroundcolor=\color{matlabbg},
+    commentstyle=\color{matlabcomment}\itshape,
+    keywordstyle=\color{matlabkeyword}\bfseries,
+    numberstyle=\tiny\color{matlabnumber},
+    stringstyle=\color{matlabstring},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{matlabframe},
+    xleftmargin=12pt,
+    framexleftmargin=8pt,
+    morekeywords={clear, clc, close, all, fprintf, sprintf, mean, max, min, sum, log10, log2, cos, sin, deg2rad, rad2deg, zeros, ones, meshgrid, figure, subplot, imagesc, colorbar, title, xlabel, ylabel, save, load, struct}
+}

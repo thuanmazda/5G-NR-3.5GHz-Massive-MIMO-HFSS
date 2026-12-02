@@ -1,0 +1,30 @@
+# Bộ nhớ tạm và tệp tạm của Ansys HFSS
+*.aedtresults/
+*.aedb/
+*.aedt.lock
+*.aedt.auto
+*.aedt.batchinfo/
+*.hfssresults/
+
+# Bộ nhớ tạm Python
+__pycache__/
+*.py[cod]
+
+# Tệp phụ biên dịch LaTeX
+*.aux
+*.log
+*.lof
+*.lot
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# Tệp hệ thống và trình soạn thảo
+.DS_Store
+Thumbs.db
+.zed/
+.vscode/

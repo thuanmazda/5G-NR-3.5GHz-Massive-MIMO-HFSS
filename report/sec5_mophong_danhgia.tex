@@ -1,0 +1,597 @@
+\subsection{Mô phỏng Coverage (Path Loss, RSRP)}
+
+\subsubsection{Thiết lập lưới khảo sát và mô hình kênh truyền 3GPP TR 38.901 UMa}
+
+Mô phỏng suy hao đường truyền và phân bố công suất thu tín hiệu tham chiếu (RSRP) được thực thi trên môi trường MATLAB R2024b, đóng vai trò cầu nối giữa mô hình điện từ anten thiết kế trên Ansys HFSS (độ lợi thực tế $19{,}11\text{ dBi}$, góc mở búp sóng $\text{HPBW}_H = 12{,}13^\circ$, $\text{HPBW}_V = 12{,}53^\circ$) và khâu đánh giá hiệu năng toàn mạng.
+
+Phạm vi khảo sát quanh sân bay Tân Sơn Nhất và đô thị phụ cận được xác lập trên hệ tọa độ WGS-84 từ vĩ độ $10{,}7950^\circ\text{B}$ đến $10{,}8400^\circ\text{B}$ và kinh độ từ $106{,}6300^\circ\text{Đ}$ đến $106{,}6950^\circ\text{Đ}$, tương ứng tổng diện tích $35{,}9\text{ km}^2$. Toàn vùng được rời rạc hóa thành lưới đều gồm $101 \times 142 = 14.342$ điểm đo với bước lưới xấp xỉ $50\text{ m}$. Lớp phủ ngoài trời bao gồm 8 trạm Macro quy hoạch 3-sector đặt tại độ cao $h_{\text{BS}} = 25\text{ m}$, công suất phát tổng $P_{\text{Tx}} = 46\text{ dBm}$ (tương ứng $P_{\text{RE}} = 10{,}85\text{ dBm}$ trên mỗi phần tử tài nguyên tại một ký hiệu OFDM khi chia đều cho $3.276$ sóng mang con dữ liệu); trong ma trận không gian $[101 \times 142 \times 8]$, phép mô phỏng đánh giá mức độ đóng góp theo 8 nguồn phát cấp trạm ứng với búp sóng định hướng sector đại diện tại từng điểm lưới.
+
+Kênh truyền vô tuyến tại tần số $f_c = 3{,}5\text{ GHz}$ được mô hình hóa theo tiêu chuẩn 3GPP TR~38.901 kịch bản đô thị Macro (UMa). Trước hết, khoảng cách truyền sóng không gian ba chiều $d_{\text{3D}}$ và khoảng cách điểm gãy hiệu dụng $d'_{\text{BP}}$ được xác định bởi:
+\begin{equation}
+    d_{\text{3D}} = \sqrt{d_{\text{2D}}^2 + (h_{\text{BS}} - h_{\text{UT}})^2}, \quad d'_{\text{BP}} = 4 h'_{\text{BS}} h'_{\text{UT}} \frac{f_c}{c} = 560\text{ m}
+\end{equation}
+trong đó $h'_{\text{BS}} = h_{\text{BS}} - 1{,}0 = 24{,}0\text{ m}$ và $h'_{\text{UT}} = h_{\text{UT}} - 1{,}0 = 0{,}5\text{ m}$ lần lượt là độ cao hiệu dụng của trạm phát ($h_{\text{BS}} = 25\text{ m}$) và thiết bị người dùng ($h_{\text{UT}} = 1{,}5\text{ m}$) với $c = 3\times 10^8\text{ m/s}$ (lưu ý: tài liệu mô phỏng Phần~3 gốc ghi nhận $d'_{\text{BP}} \approx 1.120{,}8\text{ m}$ ứng với giá trị tham chiếu $h'_{\text{UT}} = 1{,}0\text{ m}$, còn các bản đồ suy hao, RSRP và SINR trong chương này được giữ nguyên trực tiếp từ tập kết quả mô phỏng MATLAB gốc và không chạy lại). Xác suất xuất hiện tia sóng truyền thẳng phụ thuộc vào cự ly mặt bằng $d_{\text{2D}}$ theo biểu thức chuẩn hóa:
+\begin{equation}
+    P_{\text{LOS}}(d_{\text{2D}}) = 
+    \begin{cases}
+        1{,}0, & d_{\text{2D}} \le 18\text{ m} \\
+        \dfrac{18}{d_{\text{2D}}} + \exp\left(-\dfrac{d_{\text{2D}}}{63}\right)\left(1 - \dfrac{18}{d_{\text{2D}}}\right), & d_{\text{2D}} > 18\text{ m}
+    \end{cases}
+\end{equation}
+Từ xác suất tầm nhìn thẳng này, giá trị suy hao đường truyền kỳ vọng từ trạm $j \in \{1,\dots,8\}$ tới mỗi điểm lưới $(x,y)$ được tính bằng giả thiết lấy trung bình có trọng số trực tiếp trên miền dB giữa hai nhánh truyền sóng LOS và NLOS:
+\begin{equation}
+    \text{PL}_j(x,y) = P_{\text{LOS}}(d_{\text{2D},j}) \cdot \text{PL}_{\text{LOS}}(d_{\text{3D},j}) + \left[1 - P_{\text{LOS}}(d_{\text{2D},j})\right] \cdot \text{PL}_{\text{NLOS}}(d_{\text{3D},j}) \quad (\text{dB})
+\end{equation}
+
+\subsubsection{Mô hình hóa giản đồ bức xạ, suy hao quét tia và tiêu chuẩn đánh giá RSRP}
+
+Để phản ánh sát đặc tính vật lý của mảng anten vi dải trên nền điện môi FR4 từ Ansys HFSS, độ lợi bức xạ theo góc lệch phương vị $\theta_j(x,y)$ so với trục búp sóng chính được mô hình hóa kết hợp hàm suy giảm búp sóng 3GPP và số mũ suy hao quét tia $n_{\text{scan}} = 1{,}35$:
+\begin{equation}
+    A(\theta) = -\min\left( 12 \left(\frac{\theta}{\text{HPBW}_H}\right)^2, A_m \right), \quad A_m = 30\text{ dB}
+\end{equation}
+\begin{equation}
+    G_j(\theta) = G_{\text{peak}} + A(\theta) - 10 \cdot n_{\text{scan}} \log_{10}\left(\frac{1}{\cos\theta}\right) \quad (\text{dBi})
+\end{equation}
+trong đó $G_{\text{peak}} = 19{,}11\text{ dBi}$ đối với cấu hình mảng chuẩn $8\times8$ (64T64R). Dựa trên phương trình cân bằng công suất, mức thu RSRP từ trạm $j$ và trạm phục vụ tốt nhất tại mỗi điểm lưới lần lượt được xác định:
+\begin{equation}
+    \text{RSRP}_j(x,y) = P_{\text{RE}} + G_j(\theta) - \text{PL}_j(x,y) + G_{\text{Rx}} \quad (\text{dBm})
+\end{equation}
+\begin{equation}
+    \text{RSRP}_{\text{best}}(x,y) = \max_{j \in \{1,\dots,8\}} \text{RSRP}_j(x,y), \quad \text{serving\_site\_id}(x,y) = \arg\max_{j \in \{1,\dots,8\}} \text{RSRP}_j(x,y)
+\end{equation}
+
+Chất lượng vùng phủ sóng 5G NR tại mỗi điểm quan trắc được phân chia thành 5 cấp bậc đánh giá:
+\begin{itemize}
+    \item \textbf{Cấp 1 -- Xuất sắc:} $\text{RSRP} \ge -80\text{ dBm}$ (vùng lõi quanh chân trạm, hỗ trợ thông lượng đỉnh cao).
+    \item \textbf{Cấp 2 -- Tốt:} $-90\text{ dBm} \le \text{RSRP} < -80\text{ dBm}$ (phủ sóng chất lượng cao cho dịch vụ băng rộng di động).
+    \item \textbf{Cấp 3 -- Đạt chuẩn 5G:} $-105\text{ dBm} \le \text{RSRP} < -90\text{ dBm}$ (đạt chuẩn khuyến nghị 3GPP).
+    \item \textbf{Cấp 4 -- Phủ sóng tối thiểu:} $-110\text{ dBm} \le \text{RSRP} < -105\text{ dBm}$ (vùng rìa ô, duy trì kết nối cơ bản).
+    \item \textbf{Cấp 5 -- Mất sóng:} $\text{RSRP} < -110\text{ dBm}$ (vùng ngoài biên quy hoạch xa trạm).
+\end{itemize}
+
+\subsubsection{Kết quả phân bố suy hao đường truyền và bản đồ trạm phục vụ}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/p3_pathloss_uma_map.png}
+    \caption{Bản đồ phân bố suy hao đường truyền Path Loss UMa (dB) từ trạm phục vụ tốt nhất.}
+    \label{fig:p3_pathloss_uma}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/p3_best_server_map.png}
+    \caption{Bản đồ phân vùng tế bào phục vụ (Best Server Map) của 8 trạm Macro tại Tân Sơn Nhất.}
+    \label{fig:p3_best_server}
+\end{figure}
+
+Kết quả mô phỏng trên Hình~\ref{fig:p3_pathloss_uma} cho thấy suy hao đường truyền UMa phân bố đồng tâm và tăng dần theo khoảng cách từ từng trạm gốc. Tại vùng cận trạm ($d < 300\text{ m}$), xác suất truyền thẳng cao giúp suy hao duy trì ở mức thấp từ 70 đến 90~dB; ngược lại, ở vùng ngoài ranh giới sân bay và rìa đô thị, sự suy giảm nhanh của $P_{\text{LOS}}$ kéo theo trọng số nhánh NLOS chiếm ưu thế khiến suy hao tăng lên 125 đến 145~dB. Trên Hình~\ref{fig:p3_best_server}, 8 trạm Macro hình thành vành đai phục vụ khép kín quanh khu bay với sự phân chia khu vực rõ ràng: gNB-07 đảm nhiệm khu vực Ga hàng hóa phía Nam đường lăn, gNB-01 và gNB-02 kiểm soát hành lang phía Bắc, còn các trạm gNB-03, gNB-06 và gNB-09 bao phủ dải phía Đông và Nam sân bay.
+
+\subsubsection{Đánh giá phân bố mức thu RSRP và phân loại 5 cấp chất lượng vùng phủ}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/p3_rsrp_8x8_hfss_map.png}
+    \caption{Bản đồ nhiệt phân bố mức thu RSRP (dBm) của mảng $8\times8$ Ansys HFSS.}
+    \label{fig:p3_rsrp_map}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/p3_coverage_5levels_map.png}
+    \caption{Bản đồ phân loại 5 cấp chất lượng vùng phủ sóng 5G NR tại sân bay Tân Sơn Nhất.}
+    \label{fig:p3_coverage_5levels}
+\end{figure}
+
+Bản đồ phân bố công suất thu và phân loại chất lượng phủ sóng cho cấu hình $8\times8$ (Hình~\ref{fig:p3_rsrp_map} và Hình~\ref{fig:p3_coverage_5levels}) được lượng hóa trong Bảng~\ref{tab:p3_5levels_stats} và Bảng~\ref{tab:p3_kpi_350m}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|l|}
+\hline
+\textbf{Cấp chất lượng} & \textbf{Ngưỡng RSRP (dBm)} & \textbf{Tỷ lệ diện tích} & \textbf{Diện tích phủ} & \textbf{Đánh giá khả năng đáp ứng} \\ \hline
+Cấp 1 -- Xuất sắc & $\text{RSRP} \ge -80$ & 5,22\% & 1,87~$\text{km}^2$ & Vùng chân trạm và đường lăn chính, thông lượng đỉnh Gbps \\ \hline
+Cấp 2 -- Tốt & $-90 \le \text{RSRP} < -80$ & 7,18\% & 2,58~$\text{km}^2$ & Vùng nhà ga và bãi đỗ tàu bay, chất lượng dịch vụ cao \\ \hline
+Cấp 3 -- Đạt chuẩn 5G & $-105 \le \text{RSRP} < -90$ & 15,02\% & 5,39~$\text{km}^2$ & Đạt chuẩn khuyến nghị 3GPP, truyền video 4K/8K ổn định \\ \hline
+Cấp 4 -- Phủ tối thiểu & $-110 \le \text{RSRP} < -105$ & 15,11\% & 5,42~$\text{km}^2$ & Vùng rìa ô, duy trì kết nối thoại và dữ liệu cơ bản \\ \hline
+Cấp 5 -- Mất sóng & $\text{RSRP} < -110$ & 57,47\% & 20,63~$\text{km}^2$ & Vùng ngoài biên quy hoạch xa trạm, cần Small Cell bổ sung \\ \hline
+\end{tabular}%
+}
+\caption{Thống kê định lượng diện tích phủ sóng theo 5 cấp chất lượng 5G NR trên toàn vùng $35{,}9\text{ km}^2$.}
+\label{tab:p3_5levels_stats}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|l|}
+\hline
+\textbf{Chỉ số chất lượng trong vùng $R \le 350\text{ m}$} & \textbf{Giá trị đạt được} & \textbf{Ý nghĩa thiết kế kỹ thuật} \\ \hline
+Tỷ lệ phủ sóng đạt chuẩn ($\text{RSRP} \ge -105\text{ dBm}$) & 100,00\% & Không có điểm lõm sóng trong bán kính phục vụ cơ sở \\ \hline
+Tỷ lệ phủ sóng mức Tốt ($\text{RSRP} \ge -90\text{ dBm}$) & 93,50\% & Hầu hết người dùng nội khu được phục vụ chất lượng cao \\ \hline
+Tỷ lệ phủ sóng Xuất sắc ($\text{RSRP} \ge -80\text{ dBm}$) & 71,40\% & Vùng bao quanh trạm có mức thu tín hiệu rất mạnh \\ \hline
+Mức thu RSRP trung bình & $-72{,}63\text{ dBm}$ & Đảm bảo tỷ số tín hiệu trên nhiễu vượt trội \\ \hline
+Mức thu RSRP rìa tế bào (Phân vị 5\% -- P5) & $-88{,}50\text{ dBm}$ & Người dùng tại rìa bán kính 350~m vẫn thu trên $-90\text{ dBm}$ \\ \hline
+\end{tabular}%
+}
+\caption{Các chỉ số KPI vùng phủ trong bán kính tế bào thiết kế $R \le 350\text{ m}$.}
+\label{tab:p3_kpi_350m}
+\end{table}
+
+Xét trên toàn bộ khung lưới hình chữ nhật rộng $35{,}9\text{ km}^2$ (bao gồm cả các vùng ngoại vi nằm xa vòng trạm Macro) trong tập mô phỏng vùng phủ của Mục~5.1, Bảng~\ref{tab:p3_5levels_stats} ghi nhận diện tích đạt chuẩn chất lượng 5G ($\text{RSRP} \ge -105\text{ dBm}$) chiếm $27{,}42\%$ ($9{,}84\text{ km}^2$) và mức phủ tối thiểu ($\text{RSRP} \ge -110\text{ dBm}$) đạt $42{,}53\%$ ($15{,}26\text{ km}^2$), tập trung quanh vành đai sân bay Tân Sơn Nhất (lưu ý: trên nhãn đồ thị Hình~\ref{fig:p3_rsrp_map} và Hình~\ref{fig:p3_coverage_5levels} hiển thị giá trị lần lượt là $27{,}0\%$, $41{,}8\%$ và RSRP trung bình $-110{,}6\text{ dBm}$ do sai khác giữa bước xuất hình và bảng tổng hợp của báo cáo thành phần). Nguyên nhân khiến tỷ lệ cấp mất sóng trên toàn khung chữ nhật chiếm $57{,}47\%$ là do các trạm Macro được bố trí quanh biên sân bay với mật độ phần tử hẹp và suy hao quét tia $n_{\text{scan}} = 1{,}35$ trên nền kỳ vọng suy hao LOS/NLOS nên chưa phủ đều ra các vùng ngoại vi xa trạm. Ngược lại, nếu giới hạn phạm vi đánh giá trong riêng bán kính ô thiết kế $R \le 350\text{ m}$ quanh các trạm Macro (Bảng~\ref{tab:p3_kpi_350m}), tỷ lệ phủ đạt chuẩn $\ge -105\text{ dBm}$ đạt $100{,}00\%$ với mức RSRP trung bình $-72{,}63\text{ dBm}$ và phân vị 5\% đạt $-88{,}50\text{ dBm}$; do đó chỉ tiêu phủ $100{,}00\%$ tại đây chỉ có giá trị trong vòng bán kính thiết kế $350\text{ m}$ chứ không áp dụng cho toàn bộ vùng $35{,}9\text{ km}^2$.
+
+\subsubsection{Đối sánh mức thu RSRP giữa 3 cấu hình mảng Ansys HFSS thực tế}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figures/p3_rsrp_compare_3configs_map.png}
+    \caption{Bản đồ trực quan so sánh phân bố mức thu RSRP giữa 3 cấu hình mảng Ansys HFSS.}
+    \label{fig:p3_compare_3configs_map}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/p3_coverage_compare_3configs_bar.png}
+    \caption{Biểu đồ cột đối sánh tỷ lệ vùng phủ và mức thu RSRP giữa 3 cấu hình mảng Ansys HFSS.}
+    \label{fig:p3_compare_3configs_bar}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/p3_rsrp_cdf_3configs.png}
+    \caption{Đồ thị hàm phân bố tích lũy CDF của RSRP giữa 3 cấu hình mảng Ansys HFSS.}
+    \label{fig:p3_compare_3configs_cdf}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Cấu hình mảng} & \textbf{Độ lợi HFSS} & \textbf{Độ phủ $\ge -105\text{ dBm}$} & \textbf{Độ phủ $\ge -110\text{ dBm}$} & \textbf{RSRP trung bình} & \textbf{RSRP P5} \\ \hline
+16T16R ($4\times4$) & 14,70~dBi & 17,04\% & 29,86\% & $-115{,}04\text{ dBm}$ & $-134{,}81\text{ dBm}$ \\ \hline
+64T64R ($8\times8$) & 19,11~dBi & 27,42\% & 42,53\% & $-110{,}41\text{ dBm}$ & $-130{,}40\text{ dBm}$ \\ \hline
+256T256R ($16\times16$) & 25,35~dBi & 46,14\% & 62,70\% & $-104{,}30\text{ dBm}$ & $-124{,}16\text{ dBm}$ \\ \hline
+\end{tabular}%
+}
+\caption{Bảng tổng hợp đối sánh hiệu năng vùng phủ giữa 3 cấu hình mảng Ansys HFSS thực tế.}
+\label{tab:p3_compare_3configs}
+\end{table}
+
+Kết quả đối sánh trên Hình~\ref{fig:p3_compare_3configs_map}--\ref{fig:p3_compare_3configs_cdf} và Bảng~\ref{tab:p3_compare_3configs} thể hiện rõ xu hướng mở rộng vùng phủ khi tăng quy mô mảng anten. Khi nâng từ cấu hình 16T16R lên 64T64R, mức độ lợi tăng thêm $4{,}41\text{ dB}$ giúp RSRP trung bình toàn vùng tăng $+4{,}63\text{ dB}$ và diện tích đạt chuẩn phủ sóng tăng gấp $1{,}6$ lần (từ $17{,}04\%$ lên $27{,}42\%$), đồng thời lấp kín vùng phủ trong bán kính $350\text{ m}$. Dù cấu hình 256T256R mở rộng diện tích phủ chuẩn lên $46{,}14\%$ nhờ độ lợi $25{,}35\text{ dBi}$, độ rộng búp sóng bị thu hẹp xuống $6{,}30^\circ$ đòi hỏi cơ chế bám chùm tia phức tạp đối với phương tiện di chuyển nhanh tại sân bay và làm tăng mạnh kích thước cơ khí, cho thấy đánh đổi rõ rệt giữa độ lợi búp sóng và tính khả thi triển khai.
+
+\subsubsection{Bảng điều khiển tổng quan vùng phủ sóng và dữ liệu bàn giao hệ thống}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/p3_dashboard_overview.png}
+    \caption{Bảng điều khiển tổng quan 4 ô phân tích hiệu năng vùng phủ sóng 5G NR tại Tân Sơn Nhất.}
+    \label{fig:p3_dashboard}
+\end{figure}
+
+Hình~\ref{fig:p3_dashboard} tổng hợp đồng bộ bốn bản đồ phân tích vùng phủ gồm phân bố mức thu RSRP, bản đồ phân vùng phục vụ, suy hao đường truyền Path Loss UMa và bản đồ phân loại 5 cấp chất lượng phủ sóng. Toàn bộ ma trận không gian độ phân giải $101 \times 142$ điểm được lưu trữ vào tập tin \texttt{data\_person3\_output.mat} để sử dụng làm dữ liệu đầu vào nhất quán cho khâu tính toán SINR (Mục~5.2) và ước tính dung lượng (Mục~5.3).
+
+\subsection{Đánh giá hiệu năng Massive MIMO (SINR, Interference)}
+
+\subsubsection{Mô hình tính toán SINR và các tiêu chí đánh giá}
+
+Khâu mô phỏng tỷ số tín hiệu trên can nhiễu và tạp âm (SINR) được thực hiện trên cùng khung tọa độ lưới $101 \times 142 = 14.342$ điểm với tham số anten $8\times8$ trích xuất từ HFSS ($\text{Realized Gain} = 19{,}11\text{ dBi}$, $\text{HPBW}_H = 12{,}13^\circ$, $\text{HPBW}_V = 12{,}53^\circ$). Công suất thu tín hiệu tham chiếu từ trạm Macro $s \in \{1,\dots,8\}$ tại điểm khảo sát $u$ trên một phần tử tài nguyên được xác định theo biểu thức:
+\begin{equation}
+    \text{RSRP}_{u,s} = P_{\text{Tx}} - 10 \log_{10}(N_{\text{RE}}) + G_{\text{Tx}}(\theta_{u,s}, \varphi_{u,s}) - \text{PL}_{u,s} \quad (\text{dBm})
+\end{equation}
+Trong đó, $P_{\text{Tx}} = 46\text{ dBm}$ (40~W) là công suất phát tổng của một trạm Macro, $N_{\text{RE}} = 3.276$ là tổng số sóng mang con dữ liệu trong băng thông 100~MHz ($\Delta f = 30\text{ kHz}$), $G_{\text{Tx}}(\theta_{u,s}, \varphi_{u,s})$ là độ lợi phát hướng tới điểm thu và $\text{PL}_{u,s}$ là suy hao đường truyền theo mô hình 3GPP TR~38.901 UMa.
+
+Tại mỗi điểm $u$, bản đồ phục vụ (Hình~\ref{fig:best_server_map}) xác định trạm phục vụ chính ($s^*$) theo tiêu chí $\text{RSRP}$ lớn nhất trong số 8 trạm Macro, tạo nên công suất tín hiệu hữu ích $S_u$. Phần công suất thu từ các trạm Macro còn lại trong kịch bản mô phỏng cấp trạm cấu thành công suất can nhiễu đồng kênh $I_u$:
+\begin{equation}
+    s^* = \arg\max_s \text{RSRP}_{u,s}, \quad S_u = \max_s \text{RSRP}_{u,s}
+\end{equation}
+\begin{equation}
+    I_u = \sum_{s \neq s^*} 10^{\text{RSRP}_{u,s}/10} \quad (\text{mW})
+\end{equation}
+Tỷ số SINR tuyến tính tại điểm khảo sát $u$ là thương số giữa công suất tín hiệu có ích và tổng công suất nhiễu cộng tạp âm nhiệt:
+\begin{equation}
+    \text{SINR}_u = \frac{10^{S_u/10}}{I_u + 10^{N_0/10}}
+\end{equation}
+với công suất tạp âm nhiệt chuẩn trên băng thông một phần tử tài nguyên ($30\text{ kHz}$) là $N_0 = -123{,}23\text{ dBm}$ (đã bao gồm hệ số tạp âm máy thu $\text{NF} = 6\text{ dB}$). Để định lượng mức độ giao thoa cục bộ ở vùng ranh giới giữa hai trạm kế cận, chỉ số độ dự trữ RSRP được tính bằng hiệu giữa trạm mạnh nhất và trạm mạnh thứ hai:
+\begin{equation}
+    M_u = \text{RSRP}_{u,s^{(1)}} - \text{RSRP}_{u,s^{(2)}} \quad (\text{dB})
+\end{equation}
+Các khu vực có $M_u < 3\text{ dB}$ tương ứng với vùng giao thoa nghiêm trọng do tín hiệu hữu ích chỉ nhỉnh hơn nguồn nhiễu trội dưới 3~dB.
+
+\subsubsection{Phân bố SINR và độ phủ sóng}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/sinr_map_8macro.png}
+    \caption{Bản đồ phân bố SINR kịch bản 8 trạm Macro (64T64R, dữ liệu HFSS).}
+    \label{fig:sinr_map_8macro}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/best_server_map.png}
+    \caption{Bản đồ trạm phục vụ tốt nhất kịch bản 8 trạm Macro.}
+    \label{fig:best_server_map}
+\end{figure}
+
+Bản đồ phân bố SINR và bản đồ phân vùng phục vụ trên Hình~\ref{fig:sinr_map_8macro} và Hình~\ref{fig:best_server_map} thể hiện rõ cấu trúc không gian của trường tín hiệu và nhiễu. Các vùng SINR cao tập trung quanh vị trí đặt trạm và phần lõi đường băng sân bay, nơi người dùng có tầm nhìn thoáng tới trạm phục vụ và chịu suy hao ít hơn so với nhiễu từ các trạm đối diện. Theo thống kê vùng phục vụ trong đa giác sân bay, trạm gNB-06 đảm nhiệm diện tích lớn nhất ($27{,}86\%$), theo sau là gNB-02 ($23{,}77\%$) và gNB-07 ($17{,}64\%$). Thống kê chi tiết trên ba phạm vi khảo sát (toàn lưới mô phỏng, đa giác sân bay và khu vực phía Đông sân bay) được tổng hợp trong Bảng~\ref{tab:sinr_coverage_stats}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Chỉ tiêu đánh giá} & \textbf{Toàn bộ lưới mô phỏng} & \textbf{Đa giác sân bay} & \textbf{Vùng Đông sân bay} & \textbf{Đơn vị} \\ \hline
+Số lượng điểm khảo sát & 14.342 & 4.394 & 1.052 & Điểm \\ \hline
+Tỷ lệ phủ sóng RSRP ($\ge -105\text{ dBm}$) & 99,87\% & 100,00\% & 100,00\% & \% \\ \hline
+RSRP trung bình & $-84{,}12$ & $-81{,}73$ & $-77{,}95$ & dBm \\ \hline
+SINR trung bình & 5,26 & 6,46 & 13,60 & dB \\ \hline
+SINR trung vị & 4,11 & 5,38 & 13,82 & dB \\ \hline
+SINR phân vị 5\% (Rìa ô -- P5) & $-9{,}41$ & $-7{,}85$ & 0,42 & dB \\ \hline
+SINR phân vị 95\% (Tâm ô -- P95) & 20,84 & 21,20 & 25,18 & dB \\ \hline
+Tỷ lệ điểm đạt $\text{SINR} \ge 0\text{ dB}$ & 71,28\% & 76,00\% & 95,44\% & \% \\ \hline
+\end{tabular}%
+}
+\caption{Thống kê chỉ tiêu SINR và độ phủ theo vùng khảo sát (kịch bản 8 trạm Macro, dữ liệu HFSS).}
+\label{tab:sinr_coverage_stats}
+\end{table}
+
+Từ Bảng~\ref{tab:sinr_coverage_stats}, chất lượng tín hiệu bên trong đa giác sân bay (4.394 điểm) đạt SINR trung bình $6{,}46\text{ dB}$ với $76{,}00\%$ diện tích đạt ngưỡng $\text{SINR} \ge 0\text{ dB}$, đáp ứng chỉ tiêu thiết kế ban đầu ($> 75\%$). Đặc biệt, phân vùng phía Đông sân bay (1.052 điểm) có mật độ trạm cao và cự ly ngắn nên đạt SINR trung bình tới $13{,}60\text{ dB}$ và $95{,}44\%$ điểm đạt chuẩn. Tuy nhiên, giá trị SINR tại phân vị 5\% của toàn lưới và đa giác vẫn ở mức âm ($-9{,}41\text{ dB}$ và $-7{,}85\text{ dB}$), phản ánh giới hạn can nhiễu tại vùng rìa tiếp giáp giữa các trạm liền kề. Cần lưu ý sự khác biệt giữa hai bộ kết quả mô phỏng vùng phủ: Bảng~\ref{tab:sinr_coverage_stats} (thuộc bộ mô phỏng SINR của Phần~4) ghi nhận tỷ lệ $\text{RSRP} \ge -105\text{ dBm}$ đạt $99{,}87\%$ trên toàn lưới với RSRP trung bình $-84{,}12\text{ dBm}$ (và $100{,}00\%$ trong đa giác sân bay cũng như vùng Đông sân bay), cao hơn đáng kể so với kết quả $27{,}42\%$ và RSRP trung bình $-110{,}41\text{ dBm}$ của bộ mô phỏng Coverage tại Mục~5.1 trên cùng khung tọa độ $35{,}9\text{ km}^2$. Vì báo cáo không truy cập mã nguồn MATLAB gốc của từng phần để xác định khác biệt trong mô hình búp sóng/suy hao hay tham số đầu vào giữa hai tập chạy, cả hai kết quả được giữ nguyên theo đúng phạm vi thống kê của từng phần và ghi nhận mục đối chiếu này vào danh sách cần xác minh.
+
+\subsubsection{Phân tích đặc tính can nhiễu đồng kênh}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figures/rsrp_margin_map.png}
+    \caption{Bản đồ chênh lệch RSRP giữa trạm mạnh nhất và trạm mạnh thứ hai (vùng $M_u < 3\text{ dB}$ là vùng giao thoa nghiêm trọng).}
+    \label{fig:rsrp_margin_map}
+\end{figure}
+
+Bản đồ độ dự trữ RSRP trên Hình~\ref{fig:rsrp_margin_map} chỉ ra các dải giao thoa mạnh (vùng màu đỏ có $M_u < 3\text{ dB}$) chạy dọc theo đường biên tiếp giáp giữa các vùng phục vụ, đặc biệt tập trung tại khu vực giữa gNB-06 và gNB-07 ở phía Đông Nam sân bay. Các chỉ số định lượng mức độ giao thoa trong đa giác sân bay được thống kê trong Bảng~\ref{tab:interference_stats}.
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Chỉ tiêu giao thoa} & \textbf{Giá trị định lượng} & \textbf{Đơn vị / Nhận xét} \\ \hline
+Tỷ số can nhiễu trên tạp âm ($I / N_0$) trung bình & 32,4 & dB \\ \hline
+Tỷ lệ điểm có $I / N_0 > 10\text{ dB}$ & 99,95\% & Khẳng định mạng bị giới hạn bởi can nhiễu \\ \hline
+Diện tích vùng giao thoa ($M_u < 3\text{ dB}$) & 18,45\% & Tập trung tại các ranh giới ô liền kề \\ \hline
+Nguồn can nhiễu chính gNB-07 & 32,10\% & Chiếm tỷ trọng gây nhiễu lớn nhất \\ \hline
+Nguồn can nhiễu chính gNB-06 & 26,11\% & Nguồn gây nhiễu lớn thứ hai \\ \hline
+Tổng diện tích chịu can nhiễu trội từ cặp 06--07 & 58,21\% & Chi phối hơn một nửa diện tích đa giác \\ \hline
+\end{tabular}%
+}
+\caption{Các chỉ tiêu giao thoa đồng kênh trong đa giác sân bay (kịch bản 8 trạm Macro).}
+\label{tab:interference_stats}
+\end{table}
+
+Số liệu trong Bảng~\ref{tab:interference_stats} xác nhận mạng 5G NR tại khu vực Tân Sơn Nhất vận hành hoàn toàn trong chế độ \textit{giới hạn bởi can nhiễu}, khi công suất nhiễu đồng kênh trung bình vượt tạp âm nhiệt tới $32{,}4\text{ dB}$ và $99{,}95\%$ số điểm đo có $I/N_0 > 10\text{ dB}$. Diện tích vùng giao thoa nghiêm trọng ($M_u < 3\text{ dB}$) chiếm $18{,}45\%$ đa giác, trong đó cặp trạm đặt gần nhau gNB-07 và gNB-06 đóng vai trò nguồn nhiễu trội trên $58{,}21\%$ diện tích đa giác ($32{,}10\%$ từ gNB-07 và $26{,}11\%$ từ gNB-06). Điều này cho thấy việc tăng đơn thuần công suất phát toàn mạng sẽ không cải thiện được SINR mà cần đến các giải pháp điều khiển búp sóng, giảm công suất cục bộ hoặc điều chỉnh góc chúc anten.
+
+\subsection{Tính toán Spectral Efficiency, Throughput và Capacity}
+
+\subsubsection{Phân tích hiệu suất phổ từ phân bố SINR}
+
+Hiệu suất phổ (SE, đơn vị bit/s/Hz) phản ánh hiệu quả khai thác tài nguyên vô tuyến trên một đơn vị băng thông. Từ giá trị SINR tuyến tính $\gamma_u = 10^{\text{SINR}_{u,\text{dB}}/10}$ tại điểm khảo sát $u$, giới hạn hiệu suất phổ lý thuyết theo định lý Shannon là $\text{SE}_{u,\text{Shannon}} = \log_2(1 + \gamma_u)$. Tuy nhiên, do ảnh hưởng của sơ đồ điều chế rời rạc, tín hiệu điều khiển và sai số ước lượng kênh trong triển khai thực tế, nghiên cứu áp dụng mô hình Shannon hiệu chỉnh có ngưỡng chặn trên:
+\begin{equation}
+    \text{SE}_u = \min\left\{ \text{SE}_{\max}, \alpha \log_2(1 + \gamma_u) \right\}
+\end{equation}
+Trong đó, $\alpha = 0{,}65$ là hệ số suy giảm thực nghiệm (hiệu quả khai thác $65\%$ so với cận Shannon lý tưởng) và $\text{SE}_{\max} = 7{,}4063\text{ bit/s/Hz}$ là ngưỡng trần tương ứng cấp điều chế cao nhất 256-QAM (chỉ số CQI 15, tỷ lệ mã hóa $948/1024$) theo Bảng 5.2.2.1-3 của chuẩn 3GPP TS~38.214.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/se_sinr_cdf.png}
+    \caption{Quan hệ giữa hiệu suất phổ và SINR cùng hàm phân phối tích lũy CDF trên khu vực Tân Sơn Nhất.}
+    \label{fig:se_sinr_cdf}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Chỉ tiêu thống kê} & \textbf{Shannon lý thuyết (bit/s/Hz)} & \textbf{5G NR hiệu chỉnh (bit/s/Hz)} & \textbf{Tỷ lệ đạt được} \\ \hline
+Trung bình & 2,8134 & 1,7742 & 63,06\% \\ \hline
+Trung vị & 1,6880 & 1,0972 & 65,00\% \\ \hline
+Phân vị 5\% (Rìa ô) & 0,4895 & 0,3182 & 65,00\% \\ \hline
+Phân vị 95\% (Tâm ô) & 9,0540 & 5,8851 & 65,00\% \\ \hline
+\end{tabular}%
+}
+\caption{Thống kê chỉ tiêu hiệu suất phổ của mô hình 5G NR so với giới hạn Shannon.}
+\label{tab:se_comparison}
+\end{table}
+
+Quan sát Hình~\ref{fig:se_sinr_cdf} và Bảng~\ref{tab:se_comparison}, hiệu suất phổ trung bình theo mô hình hiệu chỉnh đạt $1{,}7742\text{ bit/s/Hz}$, tương ứng $63{,}06\%$ cận Shannon ($2{,}8134\text{ bit/s/Hz}$). Tỷ lệ đạt được ở mức trung bình thấp hơn hệ số suy giảm $\alpha = 0{,}65$ là do tác động cắt đỉnh của ngưỡng trần điều chế $\text{SE}_{\max}$ tại các điểm có SINR rất cao ở gần chân trạm. Ngoài ra, giá trị trung vị ($1{,}0972\text{ bit/s/Hz}$) thấp hơn khoảng $38\%$ so với giá trị trung bình, cho thấy phân bố hiệu suất phổ bị lệch phải: một nhóm nhỏ điểm đo sát trạm có điều kiện truyền sóng thuận lợi kéo giá trị trung bình lên, trong khi phần lớn diện tích khảo sát đạt hiệu suất phổ ở mức trung bình và thấp (phân vị 5\% chỉ đạt $0{,}3182\text{ bit/s/Hz}$).
+
+\subsubsection{Ước tính dung lượng sector và thông lượng người dùng}
+
+Trong cấu hình mảng 64T64R áp dụng ghép kênh không gian đa người dùng (MU-MIMO), dung lượng đường xuống trung bình của một sector được tính từ băng thông và hiệu suất phổ trung bình một luồng theo công thức:
+\begin{equation}
+    C_{\text{sector}} \approx B \cdot K \cdot \text{SE}_{\text{TB}} \cdot \eta_{\text{DL}} (1 - \eta_{\text{OH}})
+\end{equation}
+Trong đó, $B = 100\text{ MHz}$ là băng thông quy hoạch, $K = 8$ là số luồng không gian MU-MIMO đồng thời trong một sector, $\text{SE}_{\text{TB}} = 1{,}7742\text{ bit/s/Hz}$, $\eta_{\text{DL}} = 0{,}74$ là tỷ lệ phân bổ khe đường xuống trong cấu hình TDD chuẩn và $\eta_{\text{OH}} = 0{,}14$ là hệ số hao phí báo hiệu điều khiển dải FR1 theo chuẩn 3GPP TS~38.306. Tỷ lệ tài nguyên hữu ích thực tế dành cho truyền dữ liệu đạt $\eta_{\text{eff}} = \eta_{\text{DL}}(1 - \eta_{\text{OH}}) = 0{,}6364$, từ đó dung lượng trung bình của mỗi sector ước tính đạt:
+\begin{equation}
+    C_{\text{sector}} \approx 100 \times 8 \times 1{,}7742 \times 0{,}6364 \approx 0{,}90\text{ Gbit/s}
+\end{equation}
+Với giả định kịch bản tải trung bình gồm $N_{\text{UE}} = 10$ thiết bị người dùng hoạt động đồng thời trên mỗi sector và được chia sẻ tài nguyên công bằng, thông lượng trung bình trên mỗi người dùng là $R_{\text{UE,TB}} \approx C_{\text{sector}} / N_{\text{UE}} \approx 90{,}33\text{ Mbit/s}$. Các giá trị ước tính theo phân vị được minh họa trên Hình~\ref{fig:throughput_dist} và tổng hợp trong Bảng~\ref{tab:capacity_throughput_stats}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/throughput_distribution_p5_p50_p95.png}
+    \caption{Phân bố thông lượng người dùng ước tính trong kịch bản cơ sở 64T64R.}
+    \label{fig:throughput_dist}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Chỉ tiêu đánh giá} & \textbf{Ký hiệu} & \textbf{Giá trị đạt được} & \textbf{Đơn vị} \\ \hline
+Băng thông hệ thống & $B$ & 100 & MHz \\ \hline
+Hiệu suất phổ trung bình một luồng & $\text{SE}_{\text{TB}}$ & 1,7742 & bit/s/Hz \\ \hline
+Số luồng MU-MIMO đồng thời mỗi sector & $K$ & 8 & Luồng \\ \hline
+Số người dùng tích cực mỗi sector & $N_{\text{UE}}$ & 10 & UE/sector \\ \hline
+Dung lượng trung bình một sector & $C_{\text{sector}}$ & 0,90 & Gbit/s \\ \hline
+Thông lượng người dùng trung bình & $R_{\text{UE,TB}}$ & 90,33 & Mbit/s \\ \hline
+Thông lượng người dùng phân vị 5\% (Rìa ô) & $R_{\text{UE,P5}}$ & 16,20 & Mbit/s \\ \hline
+Thông lượng người dùng phân vị 95\% (Tâm ô) & $R_{\text{UE,P95}}$ & 299,62 & Mbit/s \\ \hline
+Tổng dung lượng toàn mạng ngoại suy (21 sector) & $C_{\text{system}}$ & 18,97 & Gbit/s \\ \hline
+\end{tabular}%
+}
+\caption{Tham số cấu hình và ước tính dung lượng -- thông lượng người dùng (64T64R).}
+\label{tab:capacity_throughput_stats}
+\end{table}
+
+Kết quả trong Bảng~\ref{tab:capacity_throughput_stats} cho thấy trong kịch bản cơ sở, tổng dung lượng toàn mạng $C_{\text{system}} = 18{,}97\text{ Gbit/s}$ là giá trị \textbf{ngoại suy tuyến tính} bằng cách nhân dung lượng trung bình một sector ($C_{\text{sector}} \approx 0{,}90\text{ Gbit/s}$) cho cụm 21 sector thuộc 7 trạm Macro ở trạng thái đầy tải đồng đều (chưa mô phỏng trực tiếp can nhiễu liên sector độc lập của cả 21 hay 24 sector), với thông lượng trung bình mỗi người dùng đạt $90{,}33\text{ Mbit/s}$ và phân vị đỉnh P95 đạt $299{,}62\text{ Mbit/s}$ (Hình~\ref{fig:throughput_dist}). Tuy nhiên, nếu đối chiếu với mục tiêu trải nghiệm người dùng của chuẩn ITU-R M.2410-0 ở môi trường đô thị mật độ cao (yêu cầu tối thiểu $100\text{ Mbit/s}$ tại phân vị P5), giá trị $16{,}20\text{ Mbit/s}$ ở phân vị P5 cho thấy vùng rìa ô vẫn là điểm nghẽn dung lượng rõ rệt. Điều này cho thấy giới hạn của kịch bản đơn giản hóa khi chưa tối ưu búp sóng 3D và chưa xử lý can nhiễu liên ô.
+
+\subsection{So sánh các cấu hình (16T16R, 64T64R và 256T256R)}
+
+\subsubsection{Mô hình hóa búp sóng không gian 3D tích hợp tham số HFSS}
+
+Để đánh giá tác động của quy mô mảng anten đến hiệu năng mạng trên cùng nền tảng địa hình Tân Sơn Nhất, nhóm tiến hành so sánh ba cấu hình mảng phẳng vuông đồng đều gồm 16T16R ($4\times4$), 64T64R ($8\times8$) và 256T256R ($16\times16$), đại diện cho dải quy mô từ cấu hình cơ bản đến cấu hình mật độ phần tử rất cao. Khả năng tập trung năng lượng và suy giảm búp sóng theo độ lệch góc phương ngang $\Delta\varphi = \lvert\varphi - \varphi_0\rvert$ và phương đứng $\Delta\theta = \lvert\theta - \theta_0\rvert$ được mô hình hóa theo chuẩn 3GPP:
+\begin{equation}
+    L_H(\Delta\varphi) = \min\left( 12 \left( \frac{\Delta\varphi}{\text{HPBW}_H} \right)^2, A_m \right), \quad L_V(\Delta\theta) = \min\left( 12 \left( \frac{\Delta\theta}{\text{HPBW}_V} \right)^2, SLA_V \right)
+\end{equation}
+\begin{equation}
+    A_{\text{3D}}(\Delta\theta, \Delta\varphi) = -\min\{ L_H(\Delta\varphi) + L_V(\Delta\theta), A_m \}
+\end{equation}
+\begin{equation}
+    G(\theta, \varphi) = G_{\text{realized},\max} + A_{\text{3D}}(\Delta\theta, \Delta\varphi)
+\end{equation}
+Trong đó, $A_m = 30\text{ dB}$ và $SLA_V = 30\text{ dB}$ là ngưỡng triệt tiêu búp sóng phụ cực đại theo phương ngang và phương đứng, còn $G_{\text{realized},\max}$ là độ lợi thực tế tại tâm búp sóng trích xuất trực tiếp từ mô phỏng điện từ trên Ansys HFSS.
+
+\subsubsection{So sánh định lượng chất lượng tín hiệu và dung lượng mạng}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/mimo_configurations_comparison.png}
+    \caption{Đồ thị so sánh các chỉ tiêu kỹ thuật chính của các cấu hình mảng anten Massive MIMO.}
+    \label{fig:mimo_config_compare}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Chỉ tiêu đánh giá} & \textbf{16T16R ($4\times4$)} & \textbf{64T64R ($8\times8$)} & \textbf{256T256R ($16\times16$)} & \textbf{Đơn vị} \\ \hline
+Độ lợi thực tế ($G_{\text{realized}}$) & 14,70 & 19,11 & 25,35 & dBi \\ \hline
+Góc mở búp sóng ($\text{HPBW}$) & 25,40 & 12,13 & 6,30 & Độ ($^\circ$) \\ \hline
+Số luồng MU-MIMO ($K$) & 2 & 8 & 16 & Luồng \\ \hline
+Tỷ lệ phủ sóng RSRP & 100,00\% & 100,00\% & 100,00\% & \% \\ \hline
+SINR trung bình & 4,37 & 7,91 & 13,76 & dB \\ \hline
+SINR phân vị 5\% (Rìa ô) & $-12{,}63$ & $-8{,}27$ & $-2{,}08$ & dB \\ \hline
+Hiệu suất phổ trung bình & 1,6465 & 2,0751 & 2,9851 & bit/s/Hz \\ \hline
+Dung lượng một sector & 0,21 & 1,06 & 3,04 & Gbit/s \\ \hline
+Thông lượng UE trung bình & 20,96 & 105,65 & 303,95 & Mbit/s \\ \hline
+Thông lượng UE phân vị 5\% & 0,63 & 6,63 & 46,06 & Mbit/s \\ \hline
+Hệ số tăng trưởng dung lượng & $1{,}00\times$ & $5{,}04\times$ & $14{,}50\times$ & Lần \\ \hline
+\end{tabular}%
+}
+\caption{Chỉ tiêu chất lượng tín hiệu (SINR, SE) và dung lượng theo cấu hình Massive MIMO.}
+\label{tab:mimo_compare_stats}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Cấu hình mảng} & \textbf{Độ định hướng} & \textbf{Gain thực tế} & \textbf{Chênh lệch} & \textbf{Suy hao quét $60^\circ$} & \textbf{Tổng suy giảm} \\ \hline
+16T16R ($4\times4$) & 17,20~dBi & 14,70~dBi & 2,50~dB & 4,06~dB & 6,56~dB \\ \hline
+64T64R ($8\times8$) & 23,02~dBi & 19,11~dBi & 3,91~dB & 4,06~dB & 7,97~dB \\ \hline
+256T256R ($16\times16$) & 29,35~dBi & 25,35~dBi & 4,00~dB & 4,06~dB & 8,06~dB \\ \hline
+\end{tabular}%
+}
+\caption{Đối chiếu độ định hướng lý thuyết và độ lợi thực tế.}
+\label{tab:directivity_vs_realized}
+\end{table}
+
+Số liệu trên Hình~\ref{fig:mimo_config_compare} và Bảng~\ref{tab:mimo_compare_stats} minh họa sự cải thiện rõ rệt của chất lượng tín hiệu và dung lượng khi tăng số lượng phần tử anten (lưu ý: các thông số đầu vào của mảng $16\times16$ được rút ra từ mô hình hệ số mảng trên HFSS chứ chưa qua mô phỏng điện từ toàn phần 256 phần tử). Mặc dù tỷ lệ phủ RSRP đạt $100{,}00\%$ trong phạm vi đa giác sân bay của kịch bản đánh giá này ở cả ba cấu hình, việc thu hẹp độ rộng búp sóng nửa công suất từ $25{,}40^\circ$ (16T16R) xuống $12{,}13^\circ$ (64T64R) và $6{,}30^\circ$ (256T256R) giúp tập trung năng lượng vào hướng người dùng mục tiêu và giảm rò rỉ can nhiễu sang các ô liền kề. Nhờ hiệu ứng này, SINR trung bình tăng tuần tự từ $4{,}37\text{ dB}$ lên $7{,}91\text{ dB}$ và $13{,}76\text{ dB}$, trong khi SINR ở phân vị P5 rìa ô cải thiện từ $-12{,}63\text{ dB}$ lên $-2{,}08\text{ dB}$. Cộng hưởng giữa hiệu suất phổ cao hơn và giả thiết tăng số luồng MU-MIMO ($K = 2, 8, 16$), dung lượng mỗi sector tăng từ $0{,}21\text{ Gbit/s}$ lên $1{,}06\text{ Gbit/s}$ (gấp $5{,}04$ lần) ở mảng 64T64R và đạt $3{,}04\text{ Gbit/s}$ (gấp $14{,}50$ lần) ở mảng 256T256R. Đáng chú ý, tại cấu hình 64T64R, mức SE trung bình $2{,}0751\text{ bit/s/Hz}$ cao hơn mức $1{,}7742\text{ bit/s/Hz}$ của kịch bản cơ sở (Mục~5.3) vì mô hình tại đây đã tính trực tiếp suy hao định hướng không gian 3D theo búp sóng sector thay vì giả định kênh đơn giản hóa. Tuy nhiên, ngay cả ở cấu hình 64T64R, thông lượng ở phân vị P5 ($6{,}63\text{ Mbit/s}$) vẫn chưa chạm ngưỡng $100\text{ Mbit/s}$ của tiêu chuẩn ITU-R M.2410-0. Bên cạnh đó, Bảng~\ref{tab:directivity_vs_realized} cho thấy chênh lệch giữa độ định hướng lý thuyết và độ lợi thực tế dao động từ $2{,}50\text{ dB}$ đến $4{,}00\text{ dB}$ do tổn hao điện môi FR4, suy hao phản xạ cổng và ghép tương hỗ (trong đó lưu ý chênh lệch nhỏ giữa mức độ định hướng $23{,}02\text{ dBi}$ ở bảng này và $22{,}98\text{ dBi}$ ở Mục~5.5.1), cộng thêm $4{,}06\text{ dB}$ suy hao quét tại biên góc $60^\circ$.
+
+\subsubsection{Đánh giá đánh đổi kỹ thuật và lựa chọn phương án tối ưu}
+
+Từ kết quả định lượng trên, việc lựa chọn cấu hình triển khai thực tế tại khu vực Tân Sơn Nhất cần cân nhắc sự đánh đổi toàn diện giữa hiệu năng vô tuyến, yêu cầu cơ khí và chi phí hệ thống. Cấu hình 16T16R ($4\times4$) có kích thước nhỏ gọn và chi phí thấp nhưng chỉ hỗ trợ 2 luồng không gian, đem lại thông lượng trung bình $20{,}96\text{ Mbit/s}$, không đáp ứng nhu cầu lưu lượng mật độ cao quanh sân bay. Ở thái cực ngược lại, mảng 256T256R ($16\times16$) đạt dung lượng rất lớn nhưng kích thước bo mạch mở rộng lên tới khoảng $68{,}6 \times 68{,}6\text{ cm}$ tạo tải trọng gió nặng nề lên hạ tầng cột trạm, đồng thời số lượng 256 kênh thu phát đòi hỏi mạng cấp nguồn phức tạp, công suất tiêu thụ cao, tản nhiệt khó khăn và chi phí đầu tư vận hành tốn kém. Do đó, cấu hình \textbf{64T64R ($8\times8$)} với mức tăng trưởng dung lượng gấp $5{,}04$ lần so với 16T16R, thông lượng trung bình $105{,}65\text{ Mbit/s}$ và kích thước gọn nhẹ ($34{,}3 \times 34{,}3\text{ cm}$) là phương án cân bằng hợp lý và khả thi nhất cho triển khai mạng 5G NR thực tế.
+
+\subsection{(Nâng cao) Tích hợp thông số thực tế từ HFSS vào MATLAB}
+
+\subsubsection{Ý nghĩa và đối sánh giữa Anten Lý tưởng (MATLAB) và Anten Thực tế Ansys HFSS}
+
+Trong các bài toán mô phỏng hệ thống truyền thống, phần tử anten trạm gốc thường được giả định theo mô hình lý tưởng không tổn hao hoặc giản đồ giải tích đơn giản hóa, bỏ qua suy hao tiếp tuyến điện môi của chất nền FR4, phản xạ trở kháng tại cổng nguồn và hiệu ứng ghép tương hỗ giữa các phần tử trong mảng. Khi thiết lập mô hình bức xạ Ansys HFSS với điều kiện biên dẫn điện lý tưởng \texttt{Perfect E} cho lớp phiến đồng/mặt đất (không tính tổn hao kim loại dẫn điện) nhưng tính đầy đủ tổn hao điện môi FR4, suy hao phản xạ cổng và ghép tương hỗ, sau đó tích hợp các thông số thực tế ($\text{Realized Gain} = 19{,}11\text{ dBi}$, $\text{HPBW}_H = 12{,}13^\circ$, $\text{HPBW}_V = 12{,}53^\circ$, $\text{SLL} = -13{,}3\text{ dB}$) cùng số mũ suy hao quét tia phân tích $n_{\text{scan}} = 1{,}35$ vào MATLAB, mô hình mạng phản ánh sát thực tế hơn mức suy giảm công suất khi búp sóng quét lệch trục và mức rò rỉ năng lượng qua búp phụ. Sự khác biệt định lượng giữa hai mô hình anten trên bình diện vùng phủ RSRP được trình bày qua Hình~\ref{fig:p3_ideal_vs_hfss_map}, Hình~\ref{fig:p3_ideal_vs_hfss_cdf} và Bảng~\ref{tab:p3_ideal_vs_hfss}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figures/p3_ideal_vs_hfss_map.png}
+    \caption{Bản đồ đối sánh trực quan giữa Anten Lý tưởng, Anten Thực tế Ansys HFSS và chênh lệch mức thu $\Delta\text{RSRP}$.}
+    \label{fig:p3_ideal_vs_hfss_map}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/p3_ideal_vs_hfss_cdf.png}
+    \caption{Đồ thị phân bố xác suất tích lũy CDF của RSRP giữa Anten Lý tưởng và Anten Thực tế Ansys HFSS.}
+    \label{fig:p3_ideal_vs_hfss_cdf}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|l|}
+\hline
+\textbf{Chỉ số khảo sát} & \textbf{Anten Lý tưởng} & \textbf{Anten Thực tế Ansys HFSS} & \textbf{Mức suy giảm vật lý thực tế} \\ \hline
+Độ lợi cực đại tại Boresight & 22,98~dBi & 19,11~dBi & $-3{,}87\text{ dB}$ (tổn hao điện môi FR4, phản xạ và hiệu suất) \\ \hline
+Độ lợi tại biên quét sector ($\theta = 60^\circ$) & 12,98~dBi & 5,05~dBi & $-7{,}93\text{ dB}$ (tổn hao vật liệu/phản xạ cộng dồn suy hao quét tia) \\ \hline
+Mức thu RSRP trung bình toàn vùng & $-105{,}34\text{ dBm}$ & $-110{,}41\text{ dBm}$ & $-5{,}07\text{ dB}$ (suy giảm trung bình) \\ \hline
+Tỷ lệ diện tích phủ chuẩn ($\ge -105\text{ dBm}$) & 42,75\% (15,35~$\text{km}^2$) & 27,42\% (9,84~$\text{km}^2$) & Co hẹp 35,9\% diện tích vùng phủ đạt chuẩn \\ \hline
+Mức thu RSRP tại phân vị 5\% (P5) & $-125{,}33\text{ dBm}$ & $-130{,}40\text{ dBm}$ & $-5{,}07\text{ dB}$ tại rìa ô tế bào \\ \hline
+\end{tabular}%
+}
+\caption{Bảng đối sánh chi tiết định lượng giữa Anten Lý tưởng và Anten Thực tế Ansys HFSS.}
+\label{tab:p3_ideal_vs_hfss}
+\end{table}
+
+Kết quả từ Bảng~\ref{tab:p3_ideal_vs_hfss} cho thấy tổn hao điện môi trên nền FR4, suy hao phản xạ cổng cùng suy hao quét tia $n_{\text{scan}} = 1{,}35$ làm độ lợi cực đại tại hướng chính diện giảm $3{,}87\text{ dB}$ và giảm tới $7{,}93\text{ dB}$ tại góc biên quét $60^\circ$. Hệ quả là mức thu RSRP trung bình toàn vùng khảo sát giảm $-5{,}07\text{ dB}$, kéo theo diện tích vùng phủ đạt chuẩn ($\ge -105\text{ dBm}$) bị co hẹp $35{,}9\%$ (từ $15{,}35\text{ km}^2$ xuống còn $9{,}84\text{ km}^2$; trên tiêu đề đồ thị Hình~\ref{fig:p3_ideal_vs_hfss_map} hiển thị mức tương ứng $42{,}1\%$ với $-105{,}5\text{ dBm}$ và $27{,}0\%$ với $-110{,}6\text{ dBm}$). Phép đối sánh này chỉ ra rằng nếu chỉ dùng anten lý tưởng trong mô phỏng mạng sẽ dẫn tới ước tính quá lạc quan về vùng phủ, đồng thời củng cố cơ sở kỹ thuật cho việc thiết lập công suất phát trạm Macro ở mức $46\text{ dBm}$ ($40\text{ W}$) nhằm bù đắp phần suy hao thực tế.
+
+\subsubsection{Đánh giá và tối ưu hóa quy hoạch mạng: Khảo sát trạm gNB-07}
+
+Như đã đặt vấn đề ở Chương 3, trạm gNB-07 tại Ga hàng hóa Tân Sơn Nhất chỉ cách trạm gNB-06 khoảng $352\text{ m}$. Để xác định phương án quy hoạch hợp lý trên cả hai tiêu chí vùng phủ sóng RSRP và hiệu năng SINR -- dung lượng toàn mạng, nhóm tiến hành so sánh trực tiếp hai kịch bản:
+\begin{itemize}
+    \item \textit{Kịch bản 1:} Mạng gồm 7 trạm Macro (21 sector), tắt trạm gNB-07.
+    \item \textit{Kịch bản 2:} Mạng gồm 8 trạm Macro (24 sector), kích hoạt trạm gNB-07.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/p3_gnb07_rsrp_eval.png}
+    \caption{Thẩm định hiệu quả vùng phủ mức thu RSRP của trạm gNB-07 tại khu vực Ga hàng hóa Tân Sơn Nhất.}
+    \label{fig:p3_gnb07_rsrp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/sinr_map_7macro.png}
+    \caption{Bản đồ phân bố SINR kịch bản 7 trạm Macro (tắt gNB-07).}
+    \label{fig:sinr_7macro}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/sinr_cdf_gnb07_compare.png}
+    \caption{So sánh đường phân phối tích lũy CDF của SINR giữa kịch bản có và không có gNB-07.}
+    \label{fig:sinr_cdf_compare}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Chỉ tiêu đánh giá} & \textbf{Tắt gNB-07} & \textbf{Bật gNB-07} & \textbf{Chênh lệch ($\Delta$)} \\ \hline
+Số lượng trạm Macro hoạt động & 7 trạm (21 sector) & 8 trạm (24 sector) & $+1\text{ trạm}$ ($+3\text{ sector}$) \\ \hline
+Tỷ lệ phủ sóng RSRP toàn mạng & 100,00\% & 100,00\% & 0,00\% \\ \hline
+Tỷ lệ điểm đạt $\text{SINR} \ge 0\text{ dB}$ toàn mạng & 74,33\% & 76,00\% & $+1{,}67\%$ \\ \hline
+SINR trung bình toàn mạng & 7,91~dB & 8,22~dB & $+0{,}31\text{ dB}$ \\ \hline
+SINR phân vị 5\% (Rìa ô) toàn mạng & $-8{,}27\text{ dB}$ & $-6{,}93\text{ dB}$ & $+1{,}34\text{ dB}$ \\ \hline
+Công suất can nhiễu TB vùng Đông sân bay & $-95{,}81\text{ dBm}$ & $-84{,}74\text{ dBm}$ & $+11{,}07\text{ dB}$ \\ \hline
+SINR trung bình vùng Đông sân bay & 14,46~dB & 13,60~dB & $-0{,}86\text{ dB}$ \\ \hline
+Hiệu suất phổ trung bình toàn mạng & 2,0751~bit/s/Hz & 2,1080~bit/s/Hz & $+0{,}0329\text{ bit/s/Hz}$ \\ \hline
+Thông lượng người dùng trung bình & 105,65~Mbit/s & 107,32~Mbit/s & $+1{,}67\text{ Mbit/s}$ \\ \hline
+Thông lượng người dùng phân vị 5\% & 6,63~Mbit/s & 8,81~Mbit/s & $+2{,}18\text{ Mbit/s}$ ($+32{,}9\%$) \\ \hline
+Tổng dung lượng toàn mạng (ngoại suy) & 22,19~Gbit/s & 25,76~Gbit/s & $+3{,}57\text{ Gbit/s}$ ($+16{,}1\%$) \\ \hline
+\end{tabular}%
+}
+\caption{So sánh chỉ tiêu hiệu năng mạng giữa kịch bản Tắt và Bật trạm gNB-07 (dữ liệu HFSS).}
+\label{tab:gnb07_comparison}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/sinr_cdf_gnb07_area_east.png}
+    \caption{Phân phối tích lũy SINR toàn vùng và khu vực phía Đông trong hai kịch bản gNB-07.}
+    \label{fig:sinr_cdf_east}
+\end{figure}
+
+Sự kết hợp giữa Hình~\ref{fig:p3_gnb07_rsrp}--\ref{fig:sinr_cdf_east} và Bảng~\ref{tab:gnb07_comparison} cho phép lý giải rõ ràng diễn biến vùng phủ RSRP và chất lượng SINR trong hai tập mô phỏng. Trên bình diện vùng phủ RSRP cục bộ tại khu vực Ga hàng hóa (Hình~\ref{fig:p3_gnb07_rsrp}), việc tắt trạm gNB-07 khiến tỷ lệ phủ đạt chuẩn $\ge -105\text{ dBm}$ tại đây chỉ còn $81{,}82\%$ và xuất hiện vùng lõm sóng. Khi bổ sung gNB-07, mức thu RSRP cục bộ tăng thêm $+6{,}8\text{ dB}$ (từ $-102{,}4\text{ dBm}$ lên $-95{,}6\text{ dBm}$), đưa tỷ lệ phủ đạt chuẩn tại Ga hàng hóa lên $99{,}70\%$ ($+17{,}88\%$), trong khi trên toàn khung lưới chữ nhật mức phủ $\ge -105\text{ dBm}$ chỉ tăng từ $25{,}7\%$ lên $27{,}0\%$ (hoặc $27{,}7\%$ khi tính đủ 12 trạm).
+
+Trên bình diện chất lượng SINR và can nhiễu trong phạm vi đánh giá của Bảng~\ref{tab:gnb07_comparison} (nơi độ phủ RSRP trong đa giác đạt $100{,}00\%$), kích hoạt gNB-07 làm công suất can nhiễu trung bình tại vùng phía Đông tăng thêm $11{,}07\text{ dB}$, kéo SINR trung bình cục bộ tại khu vực này giảm nhẹ $0{,}86\text{ dB}$ (từ $14{,}46$ xuống $13{,}60\text{ dB}$). Tuy nhiên, do mạng hoạt động trong chế độ giới hạn can nhiễu ($I \gg N_0$), trạm mới vừa tăng cường công suất tín hiệu có ích $S$ tại Ga hàng hóa vừa tăng nhiễu sang các ô liền kề nên phân bố $S/I$ toàn vùng không bị suy giảm; trái lại, SINR trung bình tăng $0{,}31\text{ dB}$, SINR phân vị P5 tăng $1{,}34\text{ dB}$ và tỷ lệ điểm đạt $\text{SINR} \ge 0\text{ dB}$ tăng $1{,}67\%$. Dựa trên phép ngoại suy tuyến tính từ dung lượng một sector lên quy mô 21 sector và 24 sector, việc bổ sung 3 sector từ gNB-07 làm tổng dung lượng ngoại suy tăng từ $22{,}19$ lên $25{,}76\text{ Gbit/s}$ ($+16{,}1\%$) và cải thiện thông lượng người dùng rìa ô P5 từ $6{,}63$ lên $8{,}81\text{ Mbit/s}$ ($+32{,}9\%$). Như vậy, việc duy trì trạm gNB-07 là lựa chọn hợp lý để vừa xóa vùng lõm sóng cục bộ tại khu vực logistics trọng điểm, vừa tăng dung lượng ước tính cho hệ thống.
+
+Để khắc phục phần can nhiễu tăng thêm tại khu vực phía Đông khi giữ lại trạm gNB-07, nhóm đã khảo sát thêm phương án giảm riêng công suất phát của trạm này theo các bước $3\text{ dB}$ (Bảng~\ref{tab:gnb07_power_sweep}).
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Mức giảm công suất phát} & \textbf{Công suất phát gNB-07} & \textbf{SINR TB đa giác} & \textbf{Tỷ lệ $\text{SINR} \ge 0\text{ dB}$} & \textbf{Vùng giao thoa} \\ \hline
+$0\text{ dB}$ (Nguyên bản 46 dBm) & 46~dBm & 6,46~dB & 76,00\% & 18,45\% \\ \hline
+$-3\text{ dB}$ & 43~dBm & 7,12~dB & 76,85\% & 16,92\% \\ \hline
+$-6\text{ dB}$ & 40~dBm & 7,65~dB & 77,40\% & 15,31\% \\ \hline
+$-9\text{ dB}$ & 37~dBm & 8,02~dB & 77,10\% & 14,80\% \\ \hline
+$-12\text{ dB}$ & 34~dBm & 8,24~dB & 76,50\% & 14,20\% \\ \hline
+\end{tabular}%
+}
+\caption{Kết quả quét giảm công suất phát của trạm gNB-07.}
+\label{tab:gnb07_power_sweep}
+\end{table}
+
+Kết quả trong Bảng~\ref{tab:gnb07_power_sweep} cho thấy xu hướng đánh đổi rõ nét: khi giảm công suất phát của gNB-07, diện tích vùng giao thoa giảm liên tục từ $18{,}45\%$ xuống $14{,}20\%$ và SINR trung bình trong đa giác tăng đều từ $6{,}46\text{ dB}$ lên $8{,}24\text{ dB}$. Tuy nhiên, nếu giảm công suất quá sâu ($-9\text{ dB}$ hoặc $-12\text{ dB}$), vùng phục vụ của gNB-07 bị thu hẹp quá mức khiến tỷ lệ điểm đạt $\text{SINR} \ge 0\text{ dB}$ bắt đầu suy giảm trở lại. Do đó, mức giảm $6\text{ dB}$ (tương ứng công suất phát $40\text{ dBm}$) là điểm cân bằng hợp lý nhất, giúp nâng tỷ lệ đạt chuẩn $\text{SINR} \ge 0\text{ dB}$ lên đỉnh $77{,}40\%$ đồng thời thu hẹp vùng giao thoa xuống còn $15{,}31\%$.
+
+\subsubsection{Khảo sát phương án điều chỉnh trạm gNB-12}
+
+Đối với trạm gNB-12 nằm trên trục đường Trường Chinh ở biên phía Tây, nhóm khảo sát ba kịch bản điều chỉnh gồm: giữ nguyên vị trí và công suất ban đầu; dịch chuyển vị trí $100\text{ m}$ về phía Bắc; và giữ nguyên vị trí nhưng tăng công suất phát thêm $3\text{ dB}$ (lên $49\text{ dBm}$). Kết quả đối chiếu được trình bày trong Bảng~\ref{tab:gnb12_adjust} và Hình~\ref{fig:gnb12_adjust_plot}.
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Phương án khảo sát} & \textbf{Độ phủ RSRP} & \textbf{RSRP trung bình} & \textbf{SINR trung bình} & \textbf{Tỷ lệ $\text{SINR} \ge 0\text{ dB}$} \\ \hline
+Kịch bản baseline (giữ nguyên) & 100,00\% & $-81{,}73\text{ dBm}$ & 6,46~dB & 76,00\% \\ \hline
+Dịch chuyển 100~m về phía Bắc & 100,00\% & $-81{,}68\text{ dBm}$ & 6,52~dB & 76,15\% \\ \hline
+Tăng công suất phát $+3\text{ dB}$ & 100,00\% & $-81{,}25\text{ dBm}$ & 6,40~dB & 75,82\% \\ \hline
+\end{tabular}%
+}
+\caption{Kết quả khảo sát các phương án điều chỉnh trạm gNB-12 (trục đường Trường Chinh).}
+\label{tab:gnb12_adjust}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/gnb12_adjust_comparison.png}
+    \caption{So sánh các chỉ tiêu RSRP và SINR giữa các kịch bản điều chỉnh trạm gNB-12.}
+    \label{fig:gnb12_adjust_plot}
+\end{figure}
+
+Kết quả trong Bảng~\ref{tab:gnb12_adjust} và Hình~\ref{fig:gnb12_adjust_plot} phản ánh đúng đặc tính của mạng giới hạn can nhiễu. Việc dịch chuyển trạm gNB-12 thêm $100\text{ m}$ về phía Bắc chỉ cải thiện rất nhẹ các chỉ tiêu ($+0{,}06\text{ dB}$ SINR trung bình và $+0{,}15\%$ tỷ lệ đạt chuẩn), chưa đủ tạo ra khác biệt đáng kể để bù đắp chi phí di dời hạ tầng. Trong khi đó, tăng công suất phát thêm $3\text{ dB}$ tuy làm RSRP trung bình tăng $0{,}48\text{ dB}$ nhưng lại gia tăng nhiễu đồng kênh sang các ô lân cận, khiến SINR trung bình giảm $0{,}06\text{ dB}$ và tỷ lệ đạt $\text{SINR} \ge 0\text{ dB}$ giảm nhẹ xuống $75{,}82\%$. Từ phân tích trên, phương án hợp lý là duy trì vị trí và cấu hình chuẩn ban đầu của trạm gNB-12.
+
+\subsubsection{Đề xuất giải pháp kỹ thuật tối ưu hóa toàn diện}
+
+Trên cơ sở tổng hợp các kết quả mô phỏng vùng phủ, can nhiễu và dung lượng, nhóm đề xuất bốn giải pháp kỹ thuật độc lập nhằm hoàn thiện phương án quy hoạch mạng 5G NR tại khu vực Tân Sơn Nhất:
+\begin{enumerate}
+    \item \textbf{Duy trì trạm gNB-07 trong quy hoạch chính thức:} Giữ lại trạm gNB-07 tại Ga hàng hóa để bảo toàn mức phủ RSRP ($99{,}70\%$ cục bộ), xóa bỏ vùng lõm sóng và tận dụng mức tăng $16{,}1\%$ dung lượng toàn mạng.
+    \item \textbf{Tối ưu góc chúc anten:} Tăng góc chúc cơ học và điện tử thêm từ $2^\circ$ đến $3^\circ$ tại các sector hướng đối diện trực tiếp giữa gNB-06 và gNB-07 nhằm thu hẹp vùng chồng lấn búp sóng gây giao thoa.
+    \item \textbf{Điều chỉnh giảm công suất phát cục bộ:} Giảm công suất phát tại các sector gây nhiễu trội của trạm gNB-07 từ $3\text{ dB}$ đến $6\text{ dB}$ (xuống $40$ -- $43\text{ dBm}$) nhằm giảm tỷ lệ vùng giao thoa và nâng tỷ lệ đạt $\text{SINR} \ge 0\text{ dB}$ lên tới $77{,}40\%$.
+    \item \textbf{Kích hoạt các cơ chế phối hợp can nhiễu liên ô:} Triển khai điều phối can nhiễu liên ô nâng cao (eICIC) và truyền dẫn đa điểm phối hợp (CoMP) thông qua giao diện Xn kết nối trực tiếp giữa gNB-06 và gNB-07 để cải thiện thông lượng người dùng tại vùng rìa ô.
+\end{enumerate}
